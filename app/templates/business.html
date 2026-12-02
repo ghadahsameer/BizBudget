@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}بيانات المشروع | BizBudget{% endblock %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width: 480px;">
+  <h4 class="mb-3">{{ "تعديل بيانات مشروعك" if business else "إعداد مشروعك" }}</h4>
+  <form method="post">
+    <label class="form-label" for="name">اسم المشروع</label>
+    <input class="form-control mb-3" id="name" name="name"
+           value="{{ business.business_name if business else '' }}" required>
+
+    <label class="form-label" for="type">نوع المشروع</label>
+    <!-- types = labels.BUSINESS_TYPES: key is saved, Arabic text is shown -->
+    <select class="form-select mb-3" id="type" name="type">
+      {% for key, text in types.items() %}
+        <option value="{{ key }}" {{ "selected" if business and business.business_type == key else "" }}>{{ text }}</option>
+      {% endfor %}
+    </select>
+
+    <button class="btn btn-primary w-100" type="submit">حفظ</button>
+  </form>
+</div>
+{% endblock %}
