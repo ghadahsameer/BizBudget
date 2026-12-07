@@ -8,7 +8,6 @@ APP_NAME = "BizBudget"
 
 # General
 HELLO = "مرحباً بك في BizBudget"
-WELCOME = "تم تشغيل التطبيق بنجاح."
 
 # Register
 REGISTER_MISSING_FIELDS = "يرجى تعبئة جميع الحقول. كلمة المرور 6 أحرف على الأقل."
@@ -16,6 +15,7 @@ EMAIL_TAKEN = "هذا البريد الإلكتروني مسجّل مسبقاً.
 REGISTER_SUCCESS = "تم إنشاء الحساب. يرجى تسجيل الدخول."
 
 # Login / logout
+LOGIN_SUCCESS = "تم تسجيل الدخول بنجاح."
 LOGIN_FAILED = "البريد الإلكتروني أو كلمة المرور غير صحيحة."
 LOGIN_REQUIRED = "يرجى تسجيل الدخول أولاً."
 LOGOUT_SUCCESS = "تم تسجيل الخروج."
