@@ -5,10 +5,15 @@ The team are beginners: explain simply, step by step, never skip a step.
 
 ## Stack
 Python 3, Flask, SQLite (sqlite3 module, no ORM), Jinja templates,
-Bootstrap 5 RTL (CDN), Chart.js (CDN), NumPy. No Node build tools.
+Bootstrap 5 RTL + LTR (CDN), Chart.js (CDN), NumPy. No Node build tools.
 
 ## Rules
-- Arabic RTL interface: <html lang="ar" dir="rtl">.
+- Two languages: Arabic (default, RTL) and English (LTR). The user switches
+  from the navbar; base.html sets lang/dir and the matching Bootstrap file.
+- All visible text comes from app/labels.py with t("KEY"), in BOTH "ar" and
+  "en". No hard-coded text in templates or flash messages.
+- Default categories are shown with category_name(row) (translated by
+  category_key); categories the user creates are shown as typed.
 - Money is stored as integer fils (1 JOD = 1,000 fils) and shown in JOD
   with 3 decimals. One shared helper does the conversion.
 - Tables (use exact names in app/schema.sql): users, businesses, categories,

@@ -40,7 +40,7 @@ def login_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
         if "user_id" not in session:
-            flash(labels.LOGIN_REQUIRED, "warning")
+            flash(labels.t("LOGIN_REQUIRED"), "warning")
             return redirect(url_for("auth.login"))
         return view(*args, **kwargs)
     return wrapped
@@ -57,13 +57,13 @@ def register():
 
     # The browser checks these too, but never trust the browser alone.
     if not full_name or not email or not password:
-        flash(labels.REGISTER_MISSING_FIELDS, "danger")
+        flash(labels.t("REGISTER_MISSING_FIELDS"), "danger")
         return render_template("register.html")
     if not is_valid_email(email):
-        flash(labels.EMAIL_INVALID, "danger")
+        flash(labels.t("EMAIL_INVALID"), "danger")
         return render_template("register.html")
     if not is_strong_password(password):
-        flash(labels.PASSWORD_WEAK, "danger")
+        flash(labels.t("PASSWORD_WEAK"), "danger")
         return render_template("register.html")
 
     connection = get_db_connection()
@@ -75,12 +75,12 @@ def register():
         connection.commit()
     except sqlite3.IntegrityError:
         # email is UNIQUE in schema.sql, so a second insert fails here
-        flash(labels.EMAIL_TAKEN, "danger")
+        flash(labels.t("EMAIL_TAKEN"), "danger")
         return render_template("register.html")
     finally:
         connection.close()
 
-    flash(labels.REGISTER_SUCCESS, "success")
+    flash(labels.t("REGISTER_SUCCESS"), "success")
     return redirect(url_for("auth.login"))
 
 
@@ -104,18 +104,25 @@ def login():
     # Same message for "no such email" and "wrong password", so nobody
     # can use the login page to find out which emails are registered.
     if user is None or not check_password_hash(user["password_hash"], password):
-        flash(labels.LOGIN_FAILED, "danger")
+        flash(labels.t("LOGIN_FAILED"), "danger")
         return render_template("login.html")
 
-    session.clear()  # start a fresh session for the new user
+    # Start a fresh session for the new user, but keep their language choice.
+    language = session.get("language")
+    session.clear()
+    if language:
+        session["language"] = language
     session["user_id"] = user["user_id"]
     session["user_name"] = user["full_name"]
-    flash(labels.LOGIN_SUCCESS, "success")
+    flash(labels.t("LOGIN_SUCCESS"), "success")
     return redirect(url_for("index"))
 
 
 @bp.route("/logout")
 def logout():
+    language = session.get("language")
     session.clear()
-    flash(labels.LOGOUT_SUCCESS, "info")
+    if language:
+        session["language"] = language  # stay in the same language after logout
+    flash(labels.t("LOGOUT_SUCCESS"), "info")
     return redirect(url_for("auth.login"))

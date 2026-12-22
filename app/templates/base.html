@@ -1,11 +1,15 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="{{ lang }}" dir="{{ dir }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}BizBudget{% endblock %}</title>
-  <!-- Bootstrap 5 RTL version (right-to-left layout) -->
+  <!-- Bootstrap 5: RTL file for Arabic, normal (LTR) file for English -->
+  {% if dir == "rtl" %}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+  {% else %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  {% endif %}
 </head>
 <body class="bg-light">
 
@@ -14,19 +18,23 @@
       <a class="navbar-brand" href="{{ url_for('index') }}">BizBudget</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
               data-bs-target="#mainNav" aria-controls="mainNav"
-              aria-expanded="false" aria-label="القائمة">
+              aria-expanded="false" aria-label="{{ t('MENU') }}">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="mainNav">
         <ul class="navbar-nav ms-auto">
           {% if session.get("user_id") %}
-            <li class="nav-item"><span class="navbar-text ms-3">أهلاً، {{ session.get("user_name") }}</span></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('business.setup') }}">بيانات المشروع</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}">تسجيل الخروج</a></li>
+            <li class="nav-item"><span class="navbar-text me-3">{{ t("NAV_GREETING", name=session.get("user_name")) }}</span></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('business.setup') }}">{{ t("NAV_BUSINESS") }}</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}">{{ t("NAV_LOGOUT") }}</a></li>
           {% else %}
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">تسجيل الدخول</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">إنشاء حساب</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">{{ t("NAV_LOGIN") }}</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">{{ t("NAV_REGISTER") }}</a></li>
           {% endif %}
+          <!-- Language switch: shows the OTHER language's name -->
+          <li class="nav-item">
+            <a class="nav-link fw-bold" href="{{ url_for('set_language', code='en' if lang == 'ar' else 'ar') }}">{{ t("SWITCH_LANGUAGE") }}</a>
+          </li>
         </ul>
       </div>
     </div>
@@ -38,7 +46,7 @@
       {% for category, message in messages %}
         <div class="alert alert-{{ 'info' if category == 'message' else category }} alert-dismissible fade show" role="alert">
           {{ message }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ t('CLOSE') }}"></button>
         </div>
       {% endfor %}
     {% endwith %}

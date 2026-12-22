@@ -1,26 +1,24 @@
 {% extends "base.html" %}
-{% block title %}إنشاء حساب | BizBudget{% endblock %}
+{% block title %}{{ t("NAV_REGISTER") }} | BizBudget{% endblock %}
 {% block content %}
 <div class="card p-4 mx-auto" style="max-width: 420px;">
-  <h4 class="mb-3">إنشاء حساب جديد</h4>
+  <h4 class="mb-3">{{ t("REGISTER_TITLE") }}</h4>
   <form method="post">
-    <label class="form-label" for="name">الاسم الكامل</label>
+    <label class="form-label" for="name">{{ t("FIELD_FULL_NAME") }}</label>
     <input class="form-control mb-2" id="name" name="name"
            value="{{ request.form.get('name', '') }}" required>
 
-    <label class="form-label" for="email">البريد الإلكتروني</label>
+    <label class="form-label" for="email">{{ t("FIELD_EMAIL") }}</label>
     <input class="form-control mb-2" type="email" id="email" name="email" dir="ltr"
            value="{{ request.form.get('email', '') }}" required>
 
-    <label class="form-label" for="password">كلمة المرور</label>
+    <label class="form-label" for="password">{{ t("FIELD_PASSWORD") }}</label>
     <input class="form-control mb-1" type="password" id="password" name="password" dir="ltr"
            minlength="8" aria-describedby="passwordHelp" required>
-    <div id="passwordHelp" class="form-text mb-3">
-      8 أحرف على الأقل، وتحتوي على حرف كبير وحرف صغير ورقم ورمز خاص مثل ! أو @
-    </div>
+    <div id="passwordHelp" class="form-text mb-3">{{ t("PASSWORD_HINT") }}</div>
 
-    <button class="btn btn-primary w-100" type="submit">إنشاء الحساب</button>
+    <button class="btn btn-primary w-100" type="submit">{{ t("REGISTER_BUTTON") }}</button>
   </form>
-  <p class="mt-3 mb-0">لديك حساب؟ <a href="{{ url_for('auth.login') }}">تسجيل الدخول</a></p>
+  <p class="mt-3 mb-0">{{ t("HAVE_ACCOUNT") }} <a href="{{ url_for('auth.login') }}">{{ t("NAV_LOGIN") }}</a></p>
 </div>
 {% endblock %}
