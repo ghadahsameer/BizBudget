@@ -3,7 +3,7 @@ import os
 
 from flask import Flask, flash, redirect, render_template_string, session, url_for
 
-from app import labels
+from app import labels, money
 from app.db import init_db
 
 
@@ -13,6 +13,9 @@ def create_app():
     # Signs the session cookie. Set SECRET_KEY in the environment for the demo;
     # the fallback is only for local development.
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
+
+    # Pages show money with {{ amount_fils | jod }} -> "1,234.500".
+    app.jinja_env.filters["jod"] = money.format_jod
 
     # Create the tables if they don't exist yet (safe to run every start).
     init_db()
