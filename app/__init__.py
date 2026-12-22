@@ -1,7 +1,7 @@
 """Create and configure the Flask application."""
 import os
 
-from flask import Flask, render_template_string
+from flask import Flask, flash, redirect, render_template_string, session, url_for
 
 from app import labels
 from app.db import init_db
@@ -18,12 +18,17 @@ def create_app():
     init_db()
 
     # Register route files (Blueprints). Teammates add theirs here.
-    from app.routes import auth
+    from app.routes import auth, business
     app.register_blueprint(auth.bp)
+    app.register_blueprint(business.bp)
 
     # Temporary home page. Replace it when the dashboard route is added.
     @app.route("/")
     def index():
+        # A logged-in user with no business must set one up first.
+        if "user_id" in session and business.get_business(session["user_id"]) is None:
+            flash(labels.BUSINESS_SETUP_FIRST, "info")
+            return redirect(url_for("business.setup"))
         return render_template_string(
             '{% extends "base.html" %}'
             '{% block content %}<h4>{{ text }}</h4>{% endblock %}',

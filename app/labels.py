@@ -34,3 +34,17 @@ BUSINESS_TYPES = {
     "services": "مشروع خدمات",
     "other": "أخرى",
 }
+
+# The 9 categories every new business starts with: (name, type).
+# Same list as the old prototype, in Arabic. Type is saved as 'income' or 'expense'.
+DEFAULT_CATEGORIES = [
+    ("الإيجار", "expense"),
+    ("الرواتب", "expense"),
+    ("الكهرباء والماء", "expense"),
+    ("المستلزمات", "expense"),
+    ("التسويق", "expense"),
+    ("مصروفات أخرى", "expense"),
+    ("المبيعات", "income"),
+    ("الخدمات", "income"),
+    ("دخل آخر", "income"),
+]

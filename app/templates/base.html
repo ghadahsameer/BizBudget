@@ -21,6 +21,7 @@
         <ul class="navbar-nav ms-auto">
           {% if session.get("user_id") %}
             <li class="nav-item"><span class="navbar-text ms-3">أهلاً، {{ session.get("user_name") }}</span></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('business.setup') }}">بيانات المشروع</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}">تسجيل الخروج</a></li>
           {% else %}
             <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">تسجيل الدخول</a></li>
