@@ -148,6 +148,21 @@ TEXT = {
         "METHOD_MOVING_AVERAGE": "متوسط آخر 3 أشهر",
         "METHOD_LINEAR_TREND": "الاتجاه الخطي",
         "ACTUAL_SO_FAR": "الفعلي حتى الآن",
+        # Categories page
+        "NAV_CATEGORIES": "التصنيفات",
+        "CATEGORIES_TITLE": "التصنيفات",
+        "CATEGORY_ADD": "إضافة تصنيف",
+        "CATEGORY_RENAME_TITLE": "إعادة تسمية التصنيف",
+        "FIELD_CATEGORY_NAME": "اسم التصنيف",
+        "CATEGORY_DEFAULT": "افتراضي",
+        "RENAME": "إعادة تسمية",
+        "CATEGORY_HINT": "التصنيفات التي تضيفها تظهر كما كتبتها في اللغتين.",
+        "CATEGORY_RENAME_DEFAULT_HINT": "بعد إعادة التسمية سيظهر الاسم كما كتبته في اللغتين.",
+        # Category messages
+        "CATEGORY_SAVED": "تم حفظ التصنيف.",
+        "CATEGORY_NAME_REQUIRED": "اسم التصنيف مطلوب.",
+        "CATEGORY_NAME_TOO_LONG": "اسم التصنيف طويل جداً (50 حرفاً كحد أقصى).",
+        "CATEGORY_NAME_TAKEN": "يوجد تصنيف بهذا الاسم مسبقاً.",
     },
     "en": {
         # General
@@ -282,6 +297,21 @@ TEXT = {
         "METHOD_MOVING_AVERAGE": "3-month average",
         "METHOD_LINEAR_TREND": "Linear trend",
         "ACTUAL_SO_FAR": "Actual so far",
+        # Categories page
+        "NAV_CATEGORIES": "Categories",
+        "CATEGORIES_TITLE": "Categories",
+        "CATEGORY_ADD": "Add category",
+        "CATEGORY_RENAME_TITLE": "Rename category",
+        "FIELD_CATEGORY_NAME": "Category name",
+        "CATEGORY_DEFAULT": "default",
+        "RENAME": "Rename",
+        "CATEGORY_HINT": "Categories you add are shown exactly as you type them, in both languages.",
+        "CATEGORY_RENAME_DEFAULT_HINT": "After renaming, the name is shown exactly as you type it, in both languages.",
+        # Category messages
+        "CATEGORY_SAVED": "Category saved.",
+        "CATEGORY_NAME_REQUIRED": "Category name is required.",
+        "CATEGORY_NAME_TOO_LONG": "The category name is too long (50 characters max).",
+        "CATEGORY_NAME_TAKEN": "A category with this name already exists.",
     },
 }
 

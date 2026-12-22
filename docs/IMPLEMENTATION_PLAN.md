@@ -95,7 +95,7 @@ New file `app/money.py` (the **one** helper):
 
 ## Phase 2 — Transactions and categories
 - ✅ Transactions: add / list (by month, with income / expense / net totals) / edit / delete. Amounts through `to_fils` and `jod`. Only the owner's business is visible. *(Lujain, branch `feature/lujain-transactions`)*
-- Categories page: list / add / rename. *(Mira)*
+- ✅ Categories page `/categories`: list (expenses / income), add, rename. No delete (transactions and budgets point to categories). Renaming a default makes it a custom name (`category_key` = NULL). No duplicate names in a business, any case, including a default's Arabic and English names. *(Mira, branch `feature/mira-categories`)*
 
 ## Phase 3 — Budgets and alerts
 - ✅ Budgets per month: overall or per expense category; planned / spent / remaining with a progress bar. *(Lujain, branch `feature/lujain-budgets`)*
