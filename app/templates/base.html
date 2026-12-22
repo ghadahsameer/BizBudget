@@ -29,6 +29,11 @@
             <li class="nav-item"><a class="nav-link" href="{{ url_for('transactions.list_transactions') }}">{{ t("NAV_TRANSACTIONS") }}</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ url_for('budgets.list_budgets') }}">{{ t("NAV_BUDGETS") }}</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ url_for('categories.list_categories') }}">{{ t("NAV_CATEGORIES") }}</a></li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('notifications.list_notifications') }}">{{ t("NAV_NOTIFICATIONS") }}
+                {% if unread_alerts %}<span class="badge rounded-pill text-bg-warning">{{ unread_alerts }}</span>{% endif %}
+              </a>
+            </li>
             <li class="nav-item"><a class="nav-link" href="{{ url_for('business.setup') }}">{{ t("NAV_BUSINESS") }}</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}">{{ t("NAV_LOGOUT") }}</a></li>
           {% else %}

@@ -163,6 +163,14 @@ TEXT = {
         "CATEGORY_NAME_REQUIRED": "اسم التصنيف مطلوب.",
         "CATEGORY_NAME_TOO_LONG": "اسم التصنيف طويل جداً (50 حرفاً كحد أقصى).",
         "CATEGORY_NAME_TAKEN": "يوجد تصنيف بهذا الاسم مسبقاً.",
+        # Notifications page
+        "NAV_NOTIFICATIONS": "التنبيهات",
+        "NOTIFICATIONS_TITLE": "التنبيهات",
+        "NOTIFICATIONS_NONE": "لا توجد تنبيهات.",
+        "MARK_READ": "تمت القراءة",
+        "MARK_ALL_READ": "تحديد الكل كمقروء",
+        "READ": "مقروء",
+        "NOTIFICATIONS_ALL_READ": "تم تحديد جميع التنبيهات كمقروءة.",
     },
     "en": {
         # General
@@ -312,6 +320,14 @@ TEXT = {
         "CATEGORY_NAME_REQUIRED": "Category name is required.",
         "CATEGORY_NAME_TOO_LONG": "The category name is too long (50 characters max).",
         "CATEGORY_NAME_TAKEN": "A category with this name already exists.",
+        # Notifications page
+        "NAV_NOTIFICATIONS": "Alerts",
+        "NOTIFICATIONS_TITLE": "Alerts",
+        "NOTIFICATIONS_NONE": "No alerts.",
+        "MARK_READ": "Mark as read",
+        "MARK_ALL_READ": "Mark all as read",
+        "READ": "read",
+        "NOTIFICATIONS_ALL_READ": "All alerts marked as read.",
     },
 }
 

@@ -29,19 +29,24 @@ def create_app():
             "budget_name": labels.budget_name,
             "lang": language,
             "dir": labels.DIRECTIONS[language],
+            # Unread alerts for the navbar badge (only for logged-in users).
+            "unread_alerts": notifications.unread_count(session["user_id"])
+                             if "user_id" in session else 0,
         }
 
     # Create the tables if they don't exist yet (safe to run every start).
     init_db()
 
     # Register route files (Blueprints). Teammates add theirs here.
-    from app.routes import auth, budgets, business, categories, dashboard, transactions
+    from app.routes import (auth, budgets, business, categories, dashboard,
+                            notifications, transactions)
     app.register_blueprint(auth.bp)
     app.register_blueprint(business.bp)
     app.register_blueprint(transactions.bp)
     app.register_blueprint(budgets.bp)
     app.register_blueprint(dashboard.bp)
     app.register_blueprint(categories.bp)
+    app.register_blueprint(notifications.bp)
 
     # Home page: visitors see a welcome page; logged-in users go to the dashboard.
     @app.route("/")

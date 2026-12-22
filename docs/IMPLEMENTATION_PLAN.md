@@ -100,7 +100,7 @@ New file `app/money.py` (the **one** helper):
 ## Phase 3 — Budgets and alerts
 - ✅ Budgets per month: overall or per expense category; planned / spent / remaining with a progress bar. *(Lujain, branch `feature/lujain-budgets`)*
 - ✅ Alert logic: `app/analytics.py` (`percent_used`, `alert_level`) + `budgets.check_alerts()`. Runs after every budget save and every transaction add/edit; saves each level (75 / 90 / 100%) once per budget in `notifications` (`notif_type` = warning / critical / exceeded) and flashes it. *(Lujain)*
-- Notifications page with "mark as read". *(Mira)* Show the text with `labels.alert_text(row, row["notif_type"])` so it follows the language (join notifications → budgets → categories). Deleting a budget deletes its notifications.
+- ✅ Notifications page `/notifications` ("Alerts"): all alerts, unread first then newest, text in the user's language; "mark as read" and "mark all as read" (POST); unread count badge in the navbar. *(Mira, branch `feature/mira-notifications`, built on `feature/mira-categories`)* Show the text with `labels.alert_text(row, row["notif_type"])` so it follows the language (join notifications → budgets → categories). Deleting a budget deletes its notifications.
 
 ## Phase 4 — Forecast and reports
 - ✅ `app/analytics.py`: 3-month moving average (3+ months), linear trend (6+ months), pick lower MAE by one-step back-test (both methods tested on the same months; tie keeps the moving average), range ±1 std of errors (never below 0). Test: 1,800 / 1,850 / 1,920.5 → 1,856.833 ✅. A month with no transactions counts as 0. Saved in `forecasts` (one row per business, month and kind). *(Lujain, branch `feature/lujain-forecast-dashboard`)*
