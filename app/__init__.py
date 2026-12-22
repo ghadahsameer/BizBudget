@@ -26,6 +26,7 @@ def create_app():
         return {
             "t": labels.t,
             "category_name": labels.category_name,
+            "budget_name": labels.budget_name,
             "lang": language,
             "dir": labels.DIRECTIONS[language],
         }
@@ -34,18 +35,22 @@ def create_app():
     init_db()
 
     # Register route files (Blueprints). Teammates add theirs here.
-    from app.routes import auth, business, transactions
+    from app.routes import auth, budgets, business, dashboard, transactions
     app.register_blueprint(auth.bp)
     app.register_blueprint(business.bp)
     app.register_blueprint(transactions.bp)
+    app.register_blueprint(budgets.bp)
+    app.register_blueprint(dashboard.bp)
 
-    # Temporary home page. Replace it when the dashboard route is added.
+    # Home page: visitors see a welcome page; logged-in users go to the dashboard.
     @app.route("/")
     def index():
         # A logged-in user with no business must set one up first.
         if "user_id" in session and business.get_business(session["user_id"]) is None:
             flash(labels.t("BUSINESS_SETUP_FIRST"), "info")
             return redirect(url_for("business.setup"))
+        if "user_id" in session:
+            return redirect(url_for("dashboard.dashboard"))
         return render_template_string(
             '{% extends "base.html" %}'
             '{% block content %}<h4>{{ t("HELLO") }}</h4>{% endblock %}'

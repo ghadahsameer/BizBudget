@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}{{ t("DASHBOARD_TITLE") }} | BizBudget{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="mb-0">{{ t("DASHBOARD_TITLE") }} — {{ business.business_name }}</h4>
+  <form class="d-flex gap-2 align-items-center" method="get">
+    <label class="form-label mb-0" for="month">{{ t("MONTH") }}</label>
+    <input class="form-control" type="month" id="month" name="month" value="{{ month }}" dir="ltr">
+    <button class="btn btn-outline-primary" type="submit">{{ t("SHOW") }}</button>
+  </form>
+</div>
+
+<!-- 1. This month's totals -->
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card p-3">
+    <div class="text-muted">{{ t("TOTAL_INCOME") }}</div>
+    <div class="fs-4 text-success"><span dir="ltr">{{ income | jod }}</span> {{ t("CURRENCY") }}</div>
+  </div></div>
+  <div class="col-md-4"><div class="card p-3">
+    <div class="text-muted">{{ t("TOTAL_EXPENSE") }}</div>
+    <div class="fs-4 text-danger"><span dir="ltr">{{ expense | jod }}</span> {{ t("CURRENCY") }}</div>
+  </div></div>
+  <div class="col-md-4"><div class="card p-3">
+    <div class="text-muted">{{ t("PROFIT") }}</div>
+    <div class="fs-4 {{ 'text-success' if profit >= 0 else 'text-danger' }}"><span dir="ltr">{{ profit | jod }}</span> {{ t("CURRENCY") }}</div>
+  </div></div>
+</div>
+
+<!-- 2. Forecast -->
+<div class="card p-3 mb-3">
+  <h6>{{ t("FORECAST_TITLE") }}</h6>
+  <div class="row g-3">
+    {% for kind, title_key, actual in [("income", "FORECAST_INCOME", income), ("expense", "FORECAST_EXPENSE", expense)] %}
+    {% set f = forecasts[kind] %}
+    <div class="col-md-6">
+      <div class="text-muted">{{ t(title_key) }}</div>
+      {% if f %}
+        <div class="fs-5"><span dir="ltr">{{ f.predicted | round | int | jod }}</span> {{ t("CURRENCY") }}</div>
+        {#- Show the range only if it has a width (flat data gives low == high) -#}
+        {% if f.lower is not none and (f.upper | round | int) > (f.lower | round | int) %}
+        <div class="small">{{ t("FORECAST_RANGE", low=(f.lower | round | int | jod), high=(f.upper | round | int | jod)) }}</div>
+        {% endif %}
+        <div class="small text-muted">
+          {{ t("FORECAST_BASED_ON", method=t("METHOD_" ~ f.method | upper), months=f.months) }}<br>
+          {{ t("ACTUAL_SO_FAR") }}: <span dir="ltr">{{ actual | jod }}</span>
+        </div>
+      {% else %}
+        <div class="small text-muted">{{ t("FORECAST_NOT_ENOUGH") }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- 3. Charts -->
+<div class="row g-3 mb-3">
+  <div class="col-lg-7"><div class="card p-3 h-100">
+    <h6>{{ t("CHART_TREND") }}</h6>
+    <canvas id="trendChart" height="220"></canvas>
+  </div></div>
+  <div class="col-lg-5"><div class="card p-3 h-100">
+    <h6>{{ t("CHART_BY_CATEGORY") }}</h6>
+    {% if categories["values"] %}
+      <canvas id="categoryChart" height="220"></canvas>
+    {% else %}
+      <p class="text-muted mb-0">{{ t("NO_DATA") }}</p>
+    {% endif %}
+  </div></div>
+</div>
+
+<!-- 4. Budgets and alerts -->
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card p-3 h-100">
+    <h6><a href="{{ url_for('budgets.list_budgets', month=month) }}">{{ t("BUDGETS_THIS_MONTH") }}</a></h6>
+    {% for b in budgets %}
+      {% set colour = {"warning": "warning", "critical": "danger", "exceeded": "danger"}.get(b.level, "success") %}
+      <div class="d-flex justify-content-between small mt-2">
+        <span>{{ budget_name(b.row) }}</span>
+        <span dir="ltr">{{ b.row.spent_fils | jod }} / {{ b.row.planned_amount_fils | jod }} ({{ (b.percent or 0) | int }}%)</span>
+      </div>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+           aria-valuenow="{{ [b.percent or 0, 100] | min | int }}">
+        <div class="progress-bar bg-{{ colour }}" style="width: {{ [b.percent or 0, 100] | min }}%"></div>
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">{{ t("BUDGET_NONE") }}</p>
+    {% endfor %}
+  </div></div>
+  <div class="col-lg-5"><div class="card p-3 h-100">
+    <h6>{{ t("LATEST_ALERTS") }}</h6>
+    {% for text in alerts %}
+      <div class="alert alert-warning py-2 small mb-2">{{ text }}</div>
+    {% else %}
+      <p class="text-muted mb-0">{{ t("NO_ALERTS") }}</p>
+    {% endfor %}
+  </div></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Chart.js (CDN). Data comes from Python as JSON; amounts are in JOD. -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const isRtl = {{ (dir == "rtl") | tojson }};
+  const trend = {{ trend | tojson }};
+  const categories = {{ categories | tojson }};
+
+  new Chart(document.getElementById("trendChart"), {
+    type: "bar",
+    data: {
+      labels: trend.labels,
+      datasets: [
+        { label: {{ t("TOTAL_INCOME") | tojson }}, data: trend.income, backgroundColor: "#198754" },
+        { label: {{ t("TOTAL_EXPENSE") | tojson }}, data: trend.expense, backgroundColor: "#dc3545" }
+      ]
+    },
+    options: {
+      plugins: { legend: { rtl: isRtl }, tooltip: { rtl: isRtl } },
+      scales: { x: { reverse: isRtl } }
+    }
+  });
+
+  const categoryCanvas = document.getElementById("categoryChart");
+  if (categoryCanvas) {
+    new Chart(categoryCanvas, {
+      type: "doughnut",
+      data: {
+        labels: categories.labels,
+        datasets: [{ data: categories.values,
+          backgroundColor: ["#0d6efd", "#dc3545", "#ffc107", "#198754", "#6f42c1", "#fd7e14", "#20c997", "#6c757d", "#d63384"] }]
+      },
+      options: { plugins: { legend: { position: "bottom", rtl: isRtl }, tooltip: { rtl: isRtl } } }
+    });
+  }
+</script>
+{% endblock %}
