@@ -18,6 +18,7 @@ TEXT = {
     "ar": {
         # General
         "HELLO": "مرحباً بك في BizBudget",
+        "HELLO_TEXT": "سجّل دخلك ومصروفاتك، وحدّد ميزانية لكل شهر، واحصل على تنبيهات وتوقعات لمشروعك الصغير أو المنزلي.",
         "PAGE_NOT_FOUND": "الصفحة غير موجودة.",
         "SERVER_ERROR": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
         "BACK_HOME": "العودة إلى الصفحة الرئيسية",
@@ -127,8 +128,8 @@ TEXT = {
         "BUDGET_CATEGORY_INVALID": "يرجى اختيار تصنيف مصروفات صحيح.",
         "BUDGET_MONTH_INVALID": "يرجى اختيار شهر صحيح.",
         # Alerts (name = budget name, month = YYYY-MM, pct = 75 / 90)
-        "ALERT_REACHED": "تنبيه: وصلت «{name}» لشهر {month} إلى {pct}٪ من الميزانية.",
-        "ALERT_EXCEEDED": "تنبيه: تجاوزت «{name}» لشهر {month} الميزانية (100٪).",
+        "ALERT_REACHED": "تنبيه: «{name}» لشهر {month}: تم استخدام {pct}٪ من الميزانية.",
+        "ALERT_EXCEEDED": "تنبيه: «{name}» لشهر {month}: تم تجاوز الميزانية (100٪).",
         # Dashboard
         "NAV_DASHBOARD": "لوحة التحكم",
         "DASHBOARD_TITLE": "لوحة التحكم",
@@ -139,7 +140,7 @@ TEXT = {
         "CHART_TREND": "الدخل والمصروفات (آخر 6 أشهر)",
         "CHART_BY_CATEGORY": "المصروفات حسب التصنيف",
         "NO_DATA": "لا توجد بيانات لهذا الشهر.",
-        "FORECAST_TITLE": "التوقع لهذا الشهر",
+        "FORECAST_TITLE": "توقعات الشهر",
         "FORECAST_INCOME": "الدخل المتوقع",
         "FORECAST_EXPENSE": "المصروفات المتوقعة",
         "FORECAST_RANGE": "غالباً بين {low} و{high} د.أ",
@@ -167,7 +168,7 @@ TEXT = {
         "NAV_NOTIFICATIONS": "التنبيهات",
         "NOTIFICATIONS_TITLE": "التنبيهات",
         "NOTIFICATIONS_NONE": "لا توجد تنبيهات.",
-        "MARK_READ": "تمت القراءة",
+        "MARK_READ": "تحديد كمقروء",
         "MARK_ALL_READ": "تحديد الكل كمقروء",
         "READ": "مقروء",
         "NOTIFICATIONS_ALL_READ": "تم تحديد جميع التنبيهات كمقروءة.",
@@ -184,6 +185,7 @@ TEXT = {
     "en": {
         # General
         "HELLO": "Welcome to BizBudget",
+        "HELLO_TEXT": "Record your income and expenses, set a budget for each month, and get alerts and forecasts for your small or home business.",
         "PAGE_NOT_FOUND": "Page not found.",
         "SERVER_ERROR": "Something went wrong. Please try again.",
         "BACK_HOME": "Back to home page",
@@ -299,13 +301,13 @@ TEXT = {
         "NAV_DASHBOARD": "Dashboard",
         "DASHBOARD_TITLE": "Dashboard",
         "PROFIT": "Net profit",
-        "BUDGETS_THIS_MONTH": "This month's budgets",
+        "BUDGETS_THIS_MONTH": "Budgets for the month",
         "LATEST_ALERTS": "Latest alerts",
         "NO_ALERTS": "No new alerts.",
         "CHART_TREND": "Income and expenses (last 6 months)",
         "CHART_BY_CATEGORY": "Expenses by category",
         "NO_DATA": "No data for this month.",
-        "FORECAST_TITLE": "Forecast for this month",
+        "FORECAST_TITLE": "Forecast for the month",
         "FORECAST_INCOME": "Expected income",
         "FORECAST_EXPENSE": "Expected expenses",
         "FORECAST_RANGE": "Most likely between {low} and {high} JOD",

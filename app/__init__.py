@@ -60,7 +60,15 @@ def create_app():
             return redirect(url_for("dashboard.dashboard"))
         return render_template_string(
             '{% extends "base.html" %}'
-            '{% block content %}<h4>{{ t("HELLO") }}</h4>{% endblock %}'
+            '{% block content %}'
+            '<div class="card p-5 mx-auto text-center" style="max-width: 640px;">'
+            '<h3 class="mb-3">{{ t("HELLO") }}</h3>'
+            '<p class="text-muted mb-4">{{ t("HELLO_TEXT") }}</p>'
+            '<div class="d-flex gap-2 justify-content-center">'
+            '<a class="btn btn-primary" href="{{ url_for(\'auth.login\') }}">{{ t("NAV_LOGIN") }}</a>'
+            '<a class="btn btn-outline-primary" href="{{ url_for(\'auth.register\') }}">{{ t("NAV_REGISTER") }}</a>'
+            '</div></div>'
+            '{% endblock %}'
         )
 
     # Switch the whole site to Arabic or English, then go back to the same page.

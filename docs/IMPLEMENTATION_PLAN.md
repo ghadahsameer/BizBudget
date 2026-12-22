@@ -108,8 +108,9 @@ New file `app/money.py` (the **one** helper):
 
 ## Phase 5 — Dashboard and finishing
 - ✅ Dashboard `/dashboard?month=YYYY-MM` (home page after login): income, expenses, profit, forecast with range, budget bars, latest 5 unread alerts, Chart.js charts (income vs expenses for 6 months; expenses by category). *(Lujain)*
-- Demo data (Ghadah): `seed.py` uses the same amounts every month, so the forecast range is hidden; make the months vary a little for a better demo.
-- Final Arabic review, demo data, README with run instructions. *(Ghadah)*
+- ✅ Demo data (`seed.py`): 9 default categories, last 12 months + this month up to today, amounts that vary (fixed random seed, same every run), overall + 3 category budgets, real alerts. Demo login `demo@bizbudget.com` / `Demo@1234`. *(Ghadah, branch `feature/ghadah-finishing`)*
+- ✅ Final text review: alert sentences fixed for masculine/feminine names, clearer button and titles, welcome page with log in / register buttons. *(Ghadah)*
+- ✅ README with features, forecast method, run instructions (English + Arabic) and project structure. *(Ghadah)*
 
 ## Open decisions (team must confirm)
 0. ~~English as a second language~~ — **approved by the team (22 Dec)**, done in Phase 1.5.
