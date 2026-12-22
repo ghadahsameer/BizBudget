@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ t("CATEGORIES_TITLE") }} | BizBudget{% endblock %}
+{% block content %}
+<h4 class="mb-3">{{ t("CATEGORIES_TITLE") }}</h4>
+
+<div class="row g-3">
+  <!-- The two lists: expenses and income -->
+  {% for kind, title_key, colour in [("expense", "TYPE_EXPENSE", "danger"), ("income", "TYPE_INCOME", "success")] %}
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header"><span class="badge text-bg-{{ colour }}">{{ t(title_key) }}</span></div>
+      <ul class="list-group list-group-flush">
+        {% for c in categories if c.category_type == kind %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>
+            {{ category_name(c) }}
+            {% if c.category_key %}<small class="text-muted">({{ t("CATEGORY_DEFAULT") }})</small>{% endif %}
+          </span>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('categories.rename_category', category_id=c.category_id) }}">{{ t("RENAME") }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- Add a new category -->
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h6>{{ t("CATEGORY_ADD") }}</h6>
+      <form method="post">
+        <label class="form-label" for="name">{{ t("FIELD_CATEGORY_NAME") }}</label>
+        <input class="form-control mb-3" id="name" name="name" maxlength="50"
+               value="{{ request.form.get('name', '') }}" required>
+
+        <label class="form-label">{{ t("FIELD_TYPE") }}</label>
+        <div class="mb-3">
+          {% set v_type = request.form.get("category_type", "expense") %}
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="category_type" id="type_expense" value="expense" {{ "checked" if v_type == "expense" }}>
+            <label class="form-check-label" for="type_expense">{{ t("TYPE_EXPENSE") }}</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="category_type" id="type_income" value="income" {{ "checked" if v_type == "income" }}>
+            <label class="form-check-label" for="type_income">{{ t("TYPE_INCOME") }}</label>
+          </div>
+        </div>
+
+        <button class="btn btn-primary w-100" type="submit">{{ t("SAVE") }}</button>
+      </form>
+      <p class="small text-muted mt-3 mb-0">{{ t("CATEGORY_HINT") }}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
