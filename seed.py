@@ -36,7 +36,7 @@ def seed_database():
         cursor.execute("""
             INSERT INTO businesses (user_id, business_name, business_type)
             VALUES (?, ?, ?)
-        """, (user_id, "Demo Business", "Retail"))
+        """, (user_id, "Demo Business", "retail"))
 
         business_id = cursor.lastrowid
 
