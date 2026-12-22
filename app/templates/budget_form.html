@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set page_title = t("BUDGET_EDIT_TITLE") if budget else t("BUDGET_ADD_TITLE") %}
+{% block title %}{{ page_title }} | BizBudget{% endblock %}
+{% block content %}
+{#- Values to show: what was just typed (after an error), else the saved
+    budget (edit), else defaults (add). "" = overall budget. -#}
+{% set f = request.form %}
+{% set v_category = f.get("category_id") if f else (budget.category_id | string if budget and budget.category_id else "") %}
+{% set v_month = f.get("budget_month") or (budget.budget_month if budget else month) %}
+{% set v_amount = f.get("amount") or (budget.planned_amount_fils | jod if budget else "") %}
+
+<div class="card p-4 mx-auto" style="max-width: 480px;">
+  <h4 class="mb-3">{{ page_title }}</h4>
+  <form method="post">
+    <label class="form-label" for="category_id">{{ t("BUDGET_FOR") }}</label>
+    <select class="form-select mb-3" id="category_id" name="category_id">
+      <option value="" {{ "selected" if v_category == "" }}>{{ t("BUDGET_OVERALL") }}</option>
+      {% for c in categories %}
+      <option value="{{ c.category_id }}" {{ "selected" if v_category == c.category_id | string }}>{{ category_name(c) }}</option>
+      {% endfor %}
+    </select>
+
+    <label class="form-label" for="budget_month">{{ t("MONTH") }}</label>
+    <input class="form-control mb-3" type="month" id="budget_month" name="budget_month" dir="ltr"
+           value="{{ v_month }}" required>
+
+    <label class="form-label" for="amount">{{ t("FIELD_PLANNED") }}</label>
+    <input class="form-control mb-1" id="amount" name="amount" inputmode="decimal" dir="ltr"
+           value="{{ v_amount }}" aria-describedby="amountHelp" required>
+    <div id="amountHelp" class="form-text mb-3">{{ t("AMOUNT_HINT") }}</div>
+
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary flex-fill" type="submit">{{ t("SAVE") }}</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('budgets.list_budgets', month=v_month) }}">{{ t("CANCEL") }}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

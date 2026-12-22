@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ t("BUDGET_PAGE_TITLE") }} | BizBudget{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <h4 class="mb-0">{{ t("BUDGET_PAGE_TITLE") }}</h4>
+
+  <form class="d-flex gap-2 align-items-center" method="get">
+    <label class="form-label mb-0" for="month">{{ t("MONTH") }}</label>
+    <input class="form-control" type="month" id="month" name="month" value="{{ month }}" dir="ltr">
+    <button class="btn btn-outline-primary" type="submit">{{ t("SHOW") }}</button>
+  </form>
+
+  <a class="btn btn-primary" href="{{ url_for('budgets.add_budget', month=month) }}">+ {{ t("BUDGET_ADD") }}</a>
+</div>
+<p class="text-muted small">{{ t("BUDGET_HINT") }}</p>
+
+{% if budgets %}
+<div class="row g-3">
+  {% for b in budgets %}
+  {% set r = b.row %}
+  {#- Colour by alert level: green, yellow (75%), red (90% and 100%) -#}
+  {% set colour = {"warning": "warning", "critical": "danger", "exceeded": "danger"}.get(b.level, "success") %}
+  {% set status = {"warning": "STATUS_WARNING", "critical": "STATUS_CRITICAL", "exceeded": "STATUS_EXCEEDED"}.get(b.level, "STATUS_OK") %}
+  <div class="col-md-6">
+    <div class="card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <h6 class="mb-0">{{ budget_name(r) }}</h6>
+        <span class="badge text-bg-{{ colour }}">{{ t(status) }}</span>
+      </div>
+
+      <div class="progress mb-2" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+           aria-valuenow="{{ [b.percent or 0, 100] | min | int }}">
+        <div class="progress-bar bg-{{ colour }}" style="width: {{ [b.percent or 0, 100] | min }}%"></div>
+      </div>
+
+      <div class="row small text-center">
+        <div class="col">{{ t("PLANNED") }}<br><strong dir="ltr">{{ r.planned_amount_fils | jod }}</strong></div>
+        <div class="col">{{ t("SPENT") }}<br><strong dir="ltr">{{ r.spent_fils | jod }}</strong></div>
+        <div class="col">{{ t("REMAINING") }}<br>
+          <strong dir="ltr" class="{{ 'text-danger' if r.spent_fils > r.planned_amount_fils }}">{{ (r.planned_amount_fils - r.spent_fils) | jod }}</strong></div>
+        <div class="col">{{ t("USED") }}<br><strong dir="ltr">{{ (b.percent or 0) | int }}%</strong></div>
+      </div>
+      <div class="small text-muted text-center mt-1">{{ t("CURRENCY") }}</div>
+
+      <div class="d-flex gap-2 mt-3">
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('budgets.edit_budget', budget_id=r.budget_id) }}">{{ t("EDIT") }}</a>
+        <form method="post" action="{{ url_for('budgets.delete_budget', budget_id=r.budget_id) }}"
+              onsubmit="return confirm({{ t('DELETE_BUDGET_CONFIRM') | tojson }});">
+          <button class="btn btn-sm btn-outline-danger" type="submit">{{ t("DELETE") }}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card p-4 text-center text-muted">{{ t("BUDGET_NONE") }}</div>
+{% endif %}
+{% endblock %}

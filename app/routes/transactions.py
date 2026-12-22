@@ -84,6 +84,14 @@ def read_form(connection, business_id):
     }, None
 
 
+def flash_new_alerts(connection, business_id, month):
+    """After a change, check the month's budgets and show any new alert."""
+    # Imported here because budgets.py also imports from this file.
+    from app.routes.budgets import check_alerts
+    for text in check_alerts(connection, business_id, month):
+        flash(text, "warning")
+
+
 @bp.route("/transactions")
 @login_required
 def list_transactions():
@@ -131,6 +139,7 @@ def add_transaction():
                 )
                 connection.commit()
                 flash(labels.t("TXN_SAVED"), "success")
+                flash_new_alerts(connection, business_id, values["txn_date"][:7])
                 return redirect(url_for("transactions.list_transactions",
                                         month=values["txn_date"][:7]))
             flash(labels.t(error), "danger")
@@ -164,6 +173,7 @@ def edit_transaction(transaction_id):
                 )
                 connection.commit()
                 flash(labels.t("TXN_SAVED"), "success")
+                flash_new_alerts(connection, business_id, values["txn_date"][:7])
                 return redirect(url_for("transactions.list_transactions",
                                         month=values["txn_date"][:7]))
             flash(labels.t(error), "danger")

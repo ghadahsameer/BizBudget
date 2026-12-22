@@ -26,6 +26,7 @@ def create_app():
         return {
             "t": labels.t,
             "category_name": labels.category_name,
+            "budget_name": labels.budget_name,
             "lang": language,
             "dir": labels.DIRECTIONS[language],
         }
@@ -34,10 +35,11 @@ def create_app():
     init_db()
 
     # Register route files (Blueprints). Teammates add theirs here.
-    from app.routes import auth, business, transactions
+    from app.routes import auth, budgets, business, transactions
     app.register_blueprint(auth.bp)
     app.register_blueprint(business.bp)
     app.register_blueprint(transactions.bp)
+    app.register_blueprint(budgets.bp)
 
     # Temporary home page. Replace it when the dashboard route is added.
     @app.route("/")

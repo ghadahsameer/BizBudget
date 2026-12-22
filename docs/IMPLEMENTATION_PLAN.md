@@ -98,8 +98,9 @@ New file `app/money.py` (the **one** helper):
 - Categories page: list / add / rename. *(Mira)*
 
 ## Phase 3 — Budgets and alerts
-- Budgets per month: overall or per category. *(Lujain)*
-- Alerts at 75%, 90%, 100% saved in `notifications`; notifications page with "mark as read". *(Lujain: logic, Mira: page)*
+- ✅ Budgets per month: overall or per expense category; planned / spent / remaining with a progress bar. *(Lujain, branch `feature/lujain-budgets`)*
+- ✅ Alert logic: `app/analytics.py` (`percent_used`, `alert_level`) + `budgets.check_alerts()`. Runs after every budget save and every transaction add/edit; saves each level (75 / 90 / 100%) once per budget in `notifications` (`notif_type` = warning / critical / exceeded) and flashes it. *(Lujain)*
+- Notifications page with "mark as read". *(Mira)* Show the text with `labels.alert_text(row, row["notif_type"])` so it follows the language (join notifications → budgets → categories). Deleting a budget deletes its notifications.
 
 ## Phase 4 — Forecast and reports
 - `app/analytics.py`: 3-month moving average (3+ months), linear trend (6+ months), pick lower MAE by one-step back-test, range ±1 std of errors. Test: 1,800 / 1,850 / 1,920.5 → 1,856.833. *(Lujain)*

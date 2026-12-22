@@ -100,6 +100,35 @@ TEXT = {
         "TXN_AMOUNT_INVALID": "المبلغ غير صحيح. أدخل رقماً أكبر من صفر بثلاث خانات عشرية كحد أقصى.",
         "TXN_DATE_INVALID": "يرجى إدخال تاريخ صحيح.",
         "TXN_DESCRIPTION_TOO_LONG": "الوصف طويل جداً (200 حرف كحد أقصى).",
+        # Budgets page
+        "NAV_BUDGETS": "الميزانيات",
+        "BUDGET_PAGE_TITLE": "الميزانيات",
+        "BUDGET_ADD": "إضافة ميزانية",
+        "BUDGET_ADD_TITLE": "إضافة ميزانية جديدة",
+        "BUDGET_EDIT_TITLE": "تعديل الميزانية",
+        "BUDGET_OVERALL": "الميزانية العامة (كل المصروفات)",
+        "BUDGET_FOR": "الميزانية لـ",
+        "FIELD_PLANNED": "المبلغ المخطط (دينار أردني)",
+        "PLANNED": "المخطط",
+        "SPENT": "المصروف",
+        "REMAINING": "المتبقي",
+        "USED": "المستخدم",
+        "BUDGET_NONE": "لا توجد ميزانيات لهذا الشهر.",
+        "BUDGET_HINT": "التنبيهات تظهر عند 75٪ و90٪ و100٪ من الميزانية.",
+        "STATUS_OK": "ضمن الميزانية",
+        "STATUS_WARNING": "اقتربت من الحد",
+        "STATUS_CRITICAL": "قريبة جداً من الحد",
+        "STATUS_EXCEEDED": "تجاوزت الميزانية",
+        "DELETE_BUDGET_CONFIRM": "هل أنت متأكد من حذف هذه الميزانية؟",
+        # Budget messages
+        "BUDGET_SAVED": "تم حفظ الميزانية.",
+        "BUDGET_DELETED": "تم حذف الميزانية.",
+        "BUDGET_DUPLICATE": "توجد ميزانية لهذا التصنيف في هذا الشهر. يمكنك تعديلها بدلاً من ذلك.",
+        "BUDGET_CATEGORY_INVALID": "يرجى اختيار تصنيف مصروفات صحيح.",
+        "BUDGET_MONTH_INVALID": "يرجى اختيار شهر صحيح.",
+        # Alerts (name = budget name, month = YYYY-MM, pct = 75 / 90)
+        "ALERT_REACHED": "تنبيه: وصلت «{name}» لشهر {month} إلى {pct}٪ من الميزانية.",
+        "ALERT_EXCEEDED": "تنبيه: تجاوزت «{name}» لشهر {month} الميزانية (100٪).",
     },
     "en": {
         # General
@@ -186,6 +215,35 @@ TEXT = {
         "TXN_AMOUNT_INVALID": "Invalid amount. Enter a number above zero with at most 3 decimals.",
         "TXN_DATE_INVALID": "Please enter a valid date.",
         "TXN_DESCRIPTION_TOO_LONG": "The description is too long (200 characters max).",
+        # Budgets page
+        "NAV_BUDGETS": "Budgets",
+        "BUDGET_PAGE_TITLE": "Budgets",
+        "BUDGET_ADD": "Add budget",
+        "BUDGET_ADD_TITLE": "Add a new budget",
+        "BUDGET_EDIT_TITLE": "Edit budget",
+        "BUDGET_OVERALL": "Overall budget (all expenses)",
+        "BUDGET_FOR": "Budget for",
+        "FIELD_PLANNED": "Planned amount (JOD)",
+        "PLANNED": "Planned",
+        "SPENT": "Spent",
+        "REMAINING": "Remaining",
+        "USED": "Used",
+        "BUDGET_NONE": "No budgets for this month.",
+        "BUDGET_HINT": "Alerts appear at 75%, 90% and 100% of the budget.",
+        "STATUS_OK": "On track",
+        "STATUS_WARNING": "Getting close",
+        "STATUS_CRITICAL": "Almost at the limit",
+        "STATUS_EXCEEDED": "Over budget",
+        "DELETE_BUDGET_CONFIRM": "Are you sure you want to delete this budget?",
+        # Budget messages
+        "BUDGET_SAVED": "Budget saved.",
+        "BUDGET_DELETED": "Budget deleted.",
+        "BUDGET_DUPLICATE": "There is already a budget for this category this month. You can edit it instead.",
+        "BUDGET_CATEGORY_INVALID": "Please choose a valid expense category.",
+        "BUDGET_MONTH_INVALID": "Please choose a valid month.",
+        # Alerts (name = budget name, month = YYYY-MM, pct = 75 / 90)
+        "ALERT_REACHED": "Alert: “{name}” for {month} has reached {pct}% of the budget.",
+        "ALERT_EXCEEDED": "Alert: “{name}” for {month} is over budget (100%).",
     },
 }
 
@@ -277,3 +335,26 @@ def category_name(category, language=None):
     if key:
         return CATEGORY_NAMES[language or current_language()][key]
     return category["category_name"]
+
+
+def budget_name(budget, language=None):
+    """Name to show for a budget row: the overall label, or its category's name."""
+    if budget["category_id"] is None:
+        return t("BUDGET_OVERALL", language)
+    return category_name(budget, language)
+
+
+def alert_text(budget, level, language=None):
+    """Alert sentence for a budget row and a level ('warning', 'critical',
+    'exceeded'). The row needs: category_id, category_key, category_name,
+    budget_month, warning_pct, critical_pct.
+
+    Notifications page (Mira): join notifications -> budgets -> categories,
+    then show alert_text(row, row["notif_type"]) so it follows the language.
+    """
+    name = budget_name(budget, language)
+    month = budget["budget_month"]
+    if level == "exceeded":
+        return t("ALERT_EXCEEDED", language, name=name, month=month)
+    pct = budget["warning_pct"] if level == "warning" else budget["critical_pct"]
+    return t("ALERT_REACHED", language, name=name, month=month, pct=pct)
