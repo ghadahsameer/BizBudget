@@ -171,6 +171,15 @@ TEXT = {
         "MARK_ALL_READ": "تحديد الكل كمقروء",
         "READ": "مقروء",
         "NOTIFICATIONS_ALL_READ": "تم تحديد جميع التنبيهات كمقروءة.",
+        # Reports page
+        "NAV_REPORTS": "التقارير",
+        "REPORTS_TITLE": "التقارير",
+        "REPORT_BY_CATEGORY": "المجاميع حسب التصنيف",
+        "REPORT_INCOME_VS_EXPENSES": "الدخل مقابل المصروفات (آخر 12 شهراً)",
+        "REPORT_HINT": "المبالغ بالدينار الأردني. اضغط على شهر لعرض تفاصيله.",
+        "AMOUNT_JOD": "المبلغ (د.أ)",
+        "SHARE": "النسبة",
+        "TOTAL": "المجموع",
     },
     "en": {
         # General
@@ -328,6 +337,15 @@ TEXT = {
         "MARK_ALL_READ": "Mark all as read",
         "READ": "read",
         "NOTIFICATIONS_ALL_READ": "All alerts marked as read.",
+        # Reports page
+        "NAV_REPORTS": "Reports",
+        "REPORTS_TITLE": "Reports",
+        "REPORT_BY_CATEGORY": "Totals by category",
+        "REPORT_INCOME_VS_EXPENSES": "Income vs expenses (last 12 months)",
+        "REPORT_HINT": "Amounts in JOD. Click a month to see its details.",
+        "AMOUNT_JOD": "Amount (JOD)",
+        "SHARE": "Share",
+        "TOTAL": "Total",
     },
 }
 

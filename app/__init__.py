@@ -39,7 +39,7 @@ def create_app():
 
     # Register route files (Blueprints). Teammates add theirs here.
     from app.routes import (auth, budgets, business, categories, dashboard,
-                            notifications, transactions)
+                            notifications, reports, transactions)
     app.register_blueprint(auth.bp)
     app.register_blueprint(business.bp)
     app.register_blueprint(transactions.bp)
@@ -47,6 +47,7 @@ def create_app():
     app.register_blueprint(dashboard.bp)
     app.register_blueprint(categories.bp)
     app.register_blueprint(notifications.bp)
+    app.register_blueprint(reports.bp)
 
     # Home page: visitors see a welcome page; logged-in users go to the dashboard.
     @app.route("/")

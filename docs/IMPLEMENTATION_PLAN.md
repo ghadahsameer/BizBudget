@@ -104,7 +104,7 @@ New file `app/money.py` (the **one** helper):
 
 ## Phase 4 — Forecast and reports
 - ✅ `app/analytics.py`: 3-month moving average (3+ months), linear trend (6+ months), pick lower MAE by one-step back-test (both methods tested on the same months; tie keeps the moving average), range ±1 std of errors (never below 0). Test: 1,800 / 1,850 / 1,920.5 → 1,856.833 ✅. A month with no transactions counts as 0. Saved in `forecasts` (one row per business, month and kind). *(Lujain, branch `feature/lujain-forecast-dashboard`)*
-- Reports page: monthly totals by category, income vs expenses. *(Mira)*
+- ✅ Reports page `/reports?month=YYYY-MM`: totals by category for the month (expenses and income, biggest first, % share, total) and income vs expenses for the 12 months ending at that month (net per month + totals row; click a month to open it). *(Mira, branch `feature/mira-reports`, built on `feature/mira-notifications`)*
 
 ## Phase 5 — Dashboard and finishing
 - ✅ Dashboard `/dashboard?month=YYYY-MM` (home page after login): income, expenses, profit, forecast with range, budget bars, latest 5 unread alerts, Chart.js charts (income vs expenses for 6 months; expenses by category). *(Lujain)*
