@@ -10,7 +10,10 @@ APP_NAME = "BizBudget"
 HELLO = "مرحباً بك في BizBudget"
 
 # Register
-REGISTER_MISSING_FIELDS = "يرجى تعبئة جميع الحقول. كلمة المرور 6 أحرف على الأقل."
+REGISTER_MISSING_FIELDS = "يرجى تعبئة جميع الحقول."
+EMAIL_INVALID = "صيغة البريد الإلكتروني غير صحيحة. مثال: name@example.com"
+PASSWORD_WEAK = ("كلمة المرور يجب أن تكون 8 أحرف على الأقل، وتحتوي على حرف كبير "
+                 "وحرف صغير ورقم ورمز خاص مثل ! أو @.")
 EMAIL_TAKEN = "هذا البريد الإلكتروني مسجّل مسبقاً."
 REGISTER_SUCCESS = "تم إنشاء الحساب. يرجى تسجيل الدخول."
 

@@ -1,4 +1,5 @@
 """Register, log in and log out."""
+import re
 import sqlite3
 from functools import wraps
 
@@ -11,7 +12,27 @@ from app.db import get_db_connection
 
 bp = Blueprint("auth", __name__)
 
-MIN_PASSWORD_LENGTH = 6
+MIN_PASSWORD_LENGTH = 8
+
+# Simple email shape: something@something.something, no spaces.
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def is_valid_email(email):
+    """True if the email looks like name@domain.com."""
+    return len(email) <= 254 and EMAIL_PATTERN.match(email) is not None
+
+
+def is_strong_password(password):
+    """True if the password has 8+ characters with an uppercase letter,
+    a lowercase letter, a digit and a special character (like ! or @)."""
+    return (
+        len(password) >= MIN_PASSWORD_LENGTH
+        and re.search(r"[A-Z]", password) is not None
+        and re.search(r"[a-z]", password) is not None
+        and re.search(r"[0-9]", password) is not None
+        and re.search(r"[^A-Za-z0-9]", password) is not None
+    )
 
 
 def login_required(view):
@@ -35,8 +56,14 @@ def register():
     password = request.form.get("password", "")
 
     # The browser checks these too, but never trust the browser alone.
-    if not full_name or not email or len(password) < MIN_PASSWORD_LENGTH:
+    if not full_name or not email or not password:
         flash(labels.REGISTER_MISSING_FIELDS, "danger")
+        return render_template("register.html")
+    if not is_valid_email(email):
+        flash(labels.EMAIL_INVALID, "danger")
+        return render_template("register.html")
+    if not is_strong_password(password):
+        flash(labels.PASSWORD_WEAK, "danger")
         return render_template("register.html")
 
     connection = get_db_connection()

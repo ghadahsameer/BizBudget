@@ -12,8 +12,12 @@
     <input class="form-control mb-2" type="email" id="email" name="email" dir="ltr"
            value="{{ request.form.get('email', '') }}" required>
 
-    <label class="form-label" for="password">كلمة المرور (6 أحرف على الأقل)</label>
-    <input class="form-control mb-3" type="password" id="password" name="password" dir="ltr" minlength="6" required>
+    <label class="form-label" for="password">كلمة المرور</label>
+    <input class="form-control mb-1" type="password" id="password" name="password" dir="ltr"
+           minlength="8" aria-describedby="passwordHelp" required>
+    <div id="passwordHelp" class="form-text mb-3">
+      8 أحرف على الأقل، وتحتوي على حرف كبير وحرف صغير ورقم ورمز خاص مثل ! أو @
+    </div>
 
     <button class="btn btn-primary w-100" type="submit">إنشاء الحساب</button>
   </form>
