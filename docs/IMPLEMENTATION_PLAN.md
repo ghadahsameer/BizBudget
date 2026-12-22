@@ -11,10 +11,10 @@
 | Database (7 tables) | `app/schema.sql`, `app/db.py` | ✅ In `main` (PR #1) |
 | Sample data (12 months) | `seed.py` | ✅ In `main` (PR #1) |
 | Layout: RTL base page, navbar, flash messages, Arabic labels | `run.py`, `app/__init__.py`, `app/templates/base.html`, `app/labels.py` | ✅ In `main` (PR #2) |
-| Register / login / logout + `login_required` | `app/routes/auth.py`, `login.html`, `register.html` | ✅ In `main` (PR #3) |
-| Business setup + 9 default categories | only in the old prototype `appFirst.py` (does not run) | ❌ Not in the real app |
-| Money helper (fils ↔ JOD) | — | ❌ Not started |
-| Tests | — | ❌ No `tests/` folder, pytest not installed |
+| Register / login / logout + `login_required` | `app/routes/auth.py`, `login.html`, `register.html` | ✅ In `main` (PR #3); email + strong password rules added in Phase 1 |
+| Business setup + 9 default categories | `app/routes/business.py` | ✅ Phase 1 Step 2 (branch `feature/lujain-phase1`) |
+| Money helper (fils ↔ JOD) | `app/money.py`, `jod` filter | ✅ Phase 1 Step 4 |
+| Tests | `tests/` (pytest 9.1.1) | ✅ Phase 1 Step 6 — 64 passing |
 | Transactions, categories page, budgets, alerts, notifications, reports, forecast, dashboard | — | ❌ Not started |
 
 ## Rules every step follows (from CLAUDE.md)
@@ -102,6 +102,7 @@ New file `app/money.py` (the **one** helper):
 - Final Arabic review, demo data, README with run instructions. *(Ghadah)*
 
 ## Open decisions (team must confirm)
+0. **English as a second language** (requested 22 Dec): conflicts with CLAUDE.md "Arabic RTL" and proposal scope. Check the proposal; if approved, add it as its own step before Phase 2.
 1. Business setup lives in its own Blueprint `app/routes/business.py` (not inside `auth.py`).
 2. One business per user (Step 3 makes this a database rule).
 3. Default category names stored in Arabic.
