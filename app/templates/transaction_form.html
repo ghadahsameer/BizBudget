@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% set page_title = t("TXN_EDIT_TITLE") if txn else t("TXN_ADD_TITLE") %}
+{% block title %}{{ page_title }} | BizBudget{% endblock %}
+{% block content %}
+{#- Values to show: what was just typed (after an error), else the saved
+    transaction (edit), else empty defaults (add). -#}
+{% set f = request.form %}
+{% set v_type = f.get("txn_type") or (txn.txn_type if txn else "expense") %}
+{% set v_category = f.get("category_id") or (txn.category_id | string if txn else "") %}
+{% set v_amount = f.get("amount") or (txn.amount_fils | jod if txn else "") %}
+{% set v_date = f.get("txn_date") or (txn.txn_date if txn else today) %}
+{% set v_description = f.get("description") if f else (txn.description or "" if txn else "") %}
+
+<div class="card p-4 mx-auto" style="max-width: 520px;">
+  <h4 class="mb-3">{{ page_title }}</h4>
+  <form method="post">
+    <label class="form-label">{{ t("FIELD_TYPE") }}</label>
+    <div class="mb-3">
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="txn_type" id="type_expense" value="expense" {{ "checked" if v_type == "expense" }}>
+        <label class="form-check-label" for="type_expense">{{ t("TYPE_EXPENSE") }}</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="txn_type" id="type_income" value="income" {{ "checked" if v_type == "income" }}>
+        <label class="form-check-label" for="type_income">{{ t("TYPE_INCOME") }}</label>
+      </div>
+    </div>
+
+    <label class="form-label" for="category_id">{{ t("FIELD_CATEGORY") }}</label>
+    <select class="form-select mb-3" id="category_id" name="category_id" required>
+      {% for kind, kind_label in [("expense", t("TYPE_EXPENSE")), ("income", t("TYPE_INCOME"))] %}
+      <optgroup label="{{ kind_label }}">
+        {% for c in categories if c.category_type == kind %}
+        <option value="{{ c.category_id }}" {{ "selected" if v_category == c.category_id | string }}>{{ category_name(c) }}</option>
+        {% endfor %}
+      </optgroup>
+      {% endfor %}
+    </select>
+
+    <label class="form-label" for="amount">{{ t("FIELD_AMOUNT") }}</label>
+    <input class="form-control mb-1" id="amount" name="amount" inputmode="decimal" dir="ltr"
+           value="{{ v_amount }}" aria-describedby="amountHelp" required>
+    <div id="amountHelp" class="form-text mb-3">{{ t("AMOUNT_HINT") }}</div>
+
+    <label class="form-label" for="txn_date">{{ t("FIELD_DATE") }}</label>
+    <input class="form-control mb-3" type="date" id="txn_date" name="txn_date" dir="ltr"
+           value="{{ v_date }}" required>
+
+    <label class="form-label" for="description">{{ t("FIELD_DESCRIPTION") }}</label>
+    <input class="form-control mb-3" id="description" name="description" maxlength="200"
+           value="{{ v_description }}">
+
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary flex-fill" type="submit">{{ t("SAVE") }}</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('transactions.list_transactions') }}">{{ t("CANCEL") }}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

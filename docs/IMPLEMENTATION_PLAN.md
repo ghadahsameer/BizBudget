@@ -94,7 +94,7 @@ New file `app/money.py` (the **one** helper):
 - Everyone deletes `bizbudget.db` and runs `seed.py` after merging.
 
 ## Phase 2 — Transactions and categories
-- Transactions: add / list (by month) / edit / delete. Amounts through `to_fils` and `jod`. *(Lujain)*
+- ✅ Transactions: add / list (by month, with income / expense / net totals) / edit / delete. Amounts through `to_fils` and `jod`. Only the owner's business is visible. *(Lujain, branch `feature/lujain-transactions`)*
 - Categories page: list / add / rename. *(Mira)*
 
 ## Phase 3 — Budgets and alerts
