@@ -103,11 +103,12 @@ New file `app/money.py` (the **one** helper):
 - Notifications page with "mark as read". *(Mira)* Show the text with `labels.alert_text(row, row["notif_type"])` so it follows the language (join notifications → budgets → categories). Deleting a budget deletes its notifications.
 
 ## Phase 4 — Forecast and reports
-- `app/analytics.py`: 3-month moving average (3+ months), linear trend (6+ months), pick lower MAE by one-step back-test, range ±1 std of errors. Test: 1,800 / 1,850 / 1,920.5 → 1,856.833. *(Lujain)*
+- ✅ `app/analytics.py`: 3-month moving average (3+ months), linear trend (6+ months), pick lower MAE by one-step back-test (both methods tested on the same months; tie keeps the moving average), range ±1 std of errors (never below 0). Test: 1,800 / 1,850 / 1,920.5 → 1,856.833 ✅. A month with no transactions counts as 0. Saved in `forecasts` (one row per business, month and kind). *(Lujain, branch `feature/lujain-forecast-dashboard`)*
 - Reports page: monthly totals by category, income vs expenses. *(Mira)*
 
 ## Phase 5 — Dashboard and finishing
-- Dashboard: this month's income, expenses, profit, budget bars, latest alerts, Chart.js charts. *(Lujain)*
+- ✅ Dashboard `/dashboard?month=YYYY-MM` (home page after login): income, expenses, profit, forecast with range, budget bars, latest 5 unread alerts, Chart.js charts (income vs expenses for 6 months; expenses by category). *(Lujain)*
+- Demo data (Ghadah): `seed.py` uses the same amounts every month, so the forecast range is hidden; make the months vary a little for a better demo.
 - Final Arabic review, demo data, README with run instructions. *(Ghadah)*
 
 ## Open decisions (team must confirm)

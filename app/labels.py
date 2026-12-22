@@ -129,6 +129,25 @@ TEXT = {
         # Alerts (name = budget name, month = YYYY-MM, pct = 75 / 90)
         "ALERT_REACHED": "تنبيه: وصلت «{name}» لشهر {month} إلى {pct}٪ من الميزانية.",
         "ALERT_EXCEEDED": "تنبيه: تجاوزت «{name}» لشهر {month} الميزانية (100٪).",
+        # Dashboard
+        "NAV_DASHBOARD": "لوحة التحكم",
+        "DASHBOARD_TITLE": "لوحة التحكم",
+        "PROFIT": "صافي الربح",
+        "BUDGETS_THIS_MONTH": "ميزانيات الشهر",
+        "LATEST_ALERTS": "آخر التنبيهات",
+        "NO_ALERTS": "لا توجد تنبيهات جديدة.",
+        "CHART_TREND": "الدخل والمصروفات (آخر 6 أشهر)",
+        "CHART_BY_CATEGORY": "المصروفات حسب التصنيف",
+        "NO_DATA": "لا توجد بيانات لهذا الشهر.",
+        "FORECAST_TITLE": "التوقع لهذا الشهر",
+        "FORECAST_INCOME": "الدخل المتوقع",
+        "FORECAST_EXPENSE": "المصروفات المتوقعة",
+        "FORECAST_RANGE": "غالباً بين {low} و{high} د.أ",
+        "FORECAST_BASED_ON": "الطريقة: {method} — عدد الأشهر: {months}",
+        "FORECAST_NOT_ENOUGH": "يلزم 3 أشهر من البيانات على الأقل قبل هذا الشهر.",
+        "METHOD_MOVING_AVERAGE": "متوسط آخر 3 أشهر",
+        "METHOD_LINEAR_TREND": "الاتجاه الخطي",
+        "ACTUAL_SO_FAR": "الفعلي حتى الآن",
     },
     "en": {
         # General
@@ -244,6 +263,25 @@ TEXT = {
         # Alerts (name = budget name, month = YYYY-MM, pct = 75 / 90)
         "ALERT_REACHED": "Alert: “{name}” for {month} has reached {pct}% of the budget.",
         "ALERT_EXCEEDED": "Alert: “{name}” for {month} is over budget (100%).",
+        # Dashboard
+        "NAV_DASHBOARD": "Dashboard",
+        "DASHBOARD_TITLE": "Dashboard",
+        "PROFIT": "Net profit",
+        "BUDGETS_THIS_MONTH": "This month's budgets",
+        "LATEST_ALERTS": "Latest alerts",
+        "NO_ALERTS": "No new alerts.",
+        "CHART_TREND": "Income and expenses (last 6 months)",
+        "CHART_BY_CATEGORY": "Expenses by category",
+        "NO_DATA": "No data for this month.",
+        "FORECAST_TITLE": "Forecast for this month",
+        "FORECAST_INCOME": "Expected income",
+        "FORECAST_EXPENSE": "Expected expenses",
+        "FORECAST_RANGE": "Most likely between {low} and {high} JOD",
+        "FORECAST_BASED_ON": "Method: {method} — based on {months} months",
+        "FORECAST_NOT_ENOUGH": "Needs at least 3 months of data before this month.",
+        "METHOD_MOVING_AVERAGE": "3-month average",
+        "METHOD_LINEAR_TREND": "Linear trend",
+        "ACTUAL_SO_FAR": "Actual so far",
     },
 }
 
