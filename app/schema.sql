@@ -22,6 +22,9 @@ CREATE TABLE IF NOT EXISTS categories (
     category_id INTEGER PRIMARY KEY AUTOINCREMENT,
     business_id INTEGER NOT NULL,
     category_name TEXT NOT NULL,
+    -- Key of a default category (e.g. 'rent') so its name can be shown in
+    -- Arabic or English. NULL for categories the user creates.
+    category_key TEXT,
     category_type TEXT NOT NULL CHECK (category_type IN ('income', 'expense')),
     FOREIGN KEY (business_id) REFERENCES businesses(business_id)
 );

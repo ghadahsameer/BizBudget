@@ -26,16 +26,16 @@ def setup():
 
     if request.method == "GET":
         return render_template("business.html", business=business,
-                               types=labels.BUSINESS_TYPES)
+                               types=labels.business_types())
 
     name = request.form.get("name", "").strip()
     business_type = request.form.get("type", "")
 
     # Only accept a type from our list (the form could be edited by hand).
-    if not name or business_type not in labels.BUSINESS_TYPES:
-        flash(labels.BUSINESS_NAME_REQUIRED, "danger")
+    if not name or business_type not in labels.business_types():
+        flash(labels.t("BUSINESS_NAME_REQUIRED"), "danger")
         return render_template("business.html", business=business,
-                               types=labels.BUSINESS_TYPES)
+                               types=labels.business_types())
 
     connection = get_db_connection()
     try:
@@ -45,10 +45,13 @@ def setup():
                 "INSERT INTO businesses (user_id, business_name, business_type) VALUES (?, ?, ?)",
                 (session["user_id"], name, business_type),
             )
+            # Save each default with its key, so it can be shown in either
+            # language; category_name keeps the Arabic name as a fallback.
             connection.executemany(
-                "INSERT INTO categories (business_id, category_name, category_type) VALUES (?, ?, ?)",
-                [(cursor.lastrowid, cat_name, cat_type)
-                 for cat_name, cat_type in labels.DEFAULT_CATEGORIES],
+                "INSERT INTO categories (business_id, category_name, category_key, category_type) "
+                "VALUES (?, ?, ?, ?)",
+                [(cursor.lastrowid, labels.CATEGORY_NAMES["ar"][key], key, cat_type)
+                 for key, cat_type in labels.DEFAULT_CATEGORIES],
             )
         else:
             connection.execute(
@@ -60,5 +63,5 @@ def setup():
     finally:
         connection.close()
 
-    flash(labels.BUSINESS_SAVED, "success")
+    flash(labels.t("BUSINESS_SAVED"), "success")
     return redirect(url_for("index"))

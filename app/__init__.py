@@ -1,8 +1,9 @@
 """Create and configure the Flask application."""
 import os
+from urllib.parse import urlparse
 
 from flask import (Flask, flash, redirect, render_template, render_template_string,
-                   session, url_for)
+                   request, session, url_for)
 
 from app import labels, money
 from app.db import init_db
@@ -18,6 +19,17 @@ def create_app():
     # Pages show money with {{ amount_fils | jod }} -> "1,234.500".
     app.jinja_env.filters["jod"] = money.format_jod
 
+    # Every template can use t("KEY"), category_name(row), lang and dir.
+    @app.context_processor
+    def language_helpers():
+        language = labels.current_language()
+        return {
+            "t": labels.t,
+            "category_name": labels.category_name,
+            "lang": language,
+            "dir": labels.DIRECTIONS[language],
+        }
+
     # Create the tables if they don't exist yet (safe to run every start).
     init_db()
 
@@ -31,21 +43,31 @@ def create_app():
     def index():
         # A logged-in user with no business must set one up first.
         if "user_id" in session and business.get_business(session["user_id"]) is None:
-            flash(labels.BUSINESS_SETUP_FIRST, "info")
+            flash(labels.t("BUSINESS_SETUP_FIRST"), "info")
             return redirect(url_for("business.setup"))
         return render_template_string(
             '{% extends "base.html" %}'
-            '{% block content %}<h4>{{ text }}</h4>{% endblock %}',
-            text=labels.HELLO,
+            '{% block content %}<h4>{{ t("HELLO") }}</h4>{% endblock %}'
         )
 
-    # Arabic error pages instead of Flask's default English ones.
+    # Switch the whole site to Arabic or English, then go back to the same page.
+    @app.route("/language/<code>")
+    def set_language(code):
+        if code in labels.LANGUAGES:
+            session["language"] = code
+        # Only go back to a page on our own site (never to another website).
+        back = request.referrer
+        if not back or urlparse(back).netloc != request.host:
+            back = url_for("index")
+        return redirect(back)
+
+    # Error pages in the user's language instead of Flask's default English ones.
     @app.errorhandler(404)
     def page_not_found(error):
-        return render_template("error.html", code=404, message=labels.PAGE_NOT_FOUND), 404
+        return render_template("error.html", code=404, message=labels.t("PAGE_NOT_FOUND")), 404
 
     @app.errorhandler(500)
     def server_error(error):
-        return render_template("error.html", code=500, message=labels.SERVER_ERROR), 500
+        return render_template("error.html", code=500, message=labels.t("SERVER_ERROR")), 500
 
     return app

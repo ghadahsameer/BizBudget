@@ -1,22 +1,22 @@
 {% extends "base.html" %}
-{% block title %}بيانات المشروع | BizBudget{% endblock %}
+{% block title %}{{ t("BUSINESS_PAGE_TITLE") }} | BizBudget{% endblock %}
 {% block content %}
 <div class="card p-4 mx-auto" style="max-width: 480px;">
-  <h4 class="mb-3">{{ "تعديل بيانات مشروعك" if business else "إعداد مشروعك" }}</h4>
+  <h4 class="mb-3">{{ t("BUSINESS_EDIT_TITLE") if business else t("BUSINESS_SETUP_TITLE") }}</h4>
   <form method="post">
-    <label class="form-label" for="name">اسم المشروع</label>
+    <label class="form-label" for="name">{{ t("FIELD_BUSINESS_NAME") }}</label>
     <input class="form-control mb-3" id="name" name="name"
            value="{{ business.business_name if business else '' }}" required>
 
-    <label class="form-label" for="type">نوع المشروع</label>
-    <!-- types = labels.BUSINESS_TYPES: key is saved, Arabic text is shown -->
+    <label class="form-label" for="type">{{ t("FIELD_BUSINESS_TYPE") }}</label>
+    <!-- types = labels.business_types(): key is saved, text is shown in the user's language -->
     <select class="form-select mb-3" id="type" name="type">
       {% for key, text in types.items() %}
         <option value="{{ key }}" {{ "selected" if business and business.business_type == key else "" }}>{{ text }}</option>
       {% endfor %}
     </select>
 
-    <button class="btn btn-primary w-100" type="submit">حفظ</button>
+    <button class="btn btn-primary w-100" type="submit">{{ t("SAVE") }}</button>
   </form>
 </div>
 {% endblock %}

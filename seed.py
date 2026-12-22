@@ -55,9 +55,9 @@ def seed_database():
         for category_name, category_type in categories:
             cursor.execute("""
                 INSERT INTO categories
-                (business_id, category_name, category_type)
-                VALUES (?, ?, ?)
-            """, (business_id, category_name, category_type))
+                (business_id, category_name, category_key, category_type)
+                VALUES (?, ?, ?, ?)
+            """, (business_id, category_name, category_name.lower(), category_type))
 
             category_ids[category_name] = cursor.lastrowid
 

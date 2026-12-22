@@ -85,6 +85,14 @@ New file `app/money.py` (the **one** helper):
 
 ---
 
+## Phase 1.5 — Arabic and English (owner: Lujain, branch `feature/lujain-english`)
+- `app/labels.py`: every text in `TEXT["ar"]` and `TEXT["en"]`; `t("KEY")` picks the user's language (session, default Arabic).
+- `/language/<ar|en>` switches the whole site and returns to the same page; the choice survives login and logout.
+- `base.html`: `lang`/`dir` and the RTL or LTR Bootstrap file follow the language; navbar link to switch.
+- Database: new nullable column `categories.category_key` (no renames). The 9 defaults are saved with a key and shown with `category_name(row)` in the chosen language; user-made categories show as typed.
+- **Rule for every later page:** no hard-coded text — add each sentence to both languages in `labels.py`.
+- Everyone deletes `bizbudget.db` and runs `seed.py` after merging.
+
 ## Phase 2 — Transactions and categories
 - Transactions: add / list (by month) / edit / delete. Amounts through `to_fils` and `jod`. *(Lujain)*
 - Categories page: list / add / rename. *(Mira)*
@@ -102,7 +110,7 @@ New file `app/money.py` (the **one** helper):
 - Final Arabic review, demo data, README with run instructions. *(Ghadah)*
 
 ## Open decisions (team must confirm)
-0. **English as a second language** (requested 22 Dec): conflicts with CLAUDE.md "Arabic RTL" and proposal scope. Check the proposal; if approved, add it as its own step before Phase 2.
+0. ~~English as a second language~~ — **approved by the team (22 Dec)**, done in Phase 1.5.
 1. Business setup lives in its own Blueprint `app/routes/business.py` (not inside `auth.py`).
 2. One business per user (Step 3 makes this a database rule).
 3. Default category names stored in Arabic.
