@@ -8,9 +8,14 @@ APP_NAME = "BizBudget"
 
 # General
 HELLO = "مرحباً بك في BizBudget"
+PAGE_NOT_FOUND = "الصفحة غير موجودة."
+SERVER_ERROR = "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى."
 
 # Register
-REGISTER_MISSING_FIELDS = "يرجى تعبئة جميع الحقول. كلمة المرور 6 أحرف على الأقل."
+REGISTER_MISSING_FIELDS = "يرجى تعبئة جميع الحقول."
+EMAIL_INVALID = "صيغة البريد الإلكتروني غير صحيحة. مثال: name@example.com"
+PASSWORD_WEAK = ("كلمة المرور يجب أن تكون 8 أحرف على الأقل، وتحتوي على حرف كبير "
+                 "وحرف صغير ورقم ورمز خاص مثل ! أو @.")
 EMAIL_TAKEN = "هذا البريد الإلكتروني مسجّل مسبقاً."
 REGISTER_SUCCESS = "تم إنشاء الحساب. يرجى تسجيل الدخول."
 
@@ -34,3 +39,17 @@ BUSINESS_TYPES = {
     "services": "مشروع خدمات",
     "other": "أخرى",
 }
+
+# The 9 categories every new business starts with: (name, type).
+# Same list as the old prototype, in Arabic. Type is saved as 'income' or 'expense'.
+DEFAULT_CATEGORIES = [
+    ("الإيجار", "expense"),
+    ("الرواتب", "expense"),
+    ("الكهرباء والماء", "expense"),
+    ("المستلزمات", "expense"),
+    ("التسويق", "expense"),
+    ("مصروفات أخرى", "expense"),
+    ("المبيعات", "income"),
+    ("الخدمات", "income"),
+    ("دخل آخر", "income"),
+]
