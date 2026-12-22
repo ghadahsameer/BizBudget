@@ -1,7 +1,8 @@
 """Create and configure the Flask application."""
 import os
 
-from flask import Flask, flash, redirect, render_template_string, session, url_for
+from flask import (Flask, flash, redirect, render_template, render_template_string,
+                   session, url_for)
 
 from app import labels, money
 from app.db import init_db
@@ -37,5 +38,14 @@ def create_app():
             '{% block content %}<h4>{{ text }}</h4>{% endblock %}',
             text=labels.HELLO,
         )
+
+    # Arabic error pages instead of Flask's default English ones.
+    @app.errorhandler(404)
+    def page_not_found(error):
+        return render_template("error.html", code=404, message=labels.PAGE_NOT_FOUND), 404
+
+    @app.errorhandler(500)
+    def server_error(error):
+        return render_template("error.html", code=500, message=labels.SERVER_ERROR), 500
 
     return app

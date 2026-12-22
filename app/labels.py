@@ -8,6 +8,8 @@ APP_NAME = "BizBudget"
 
 # General
 HELLO = "مرحباً بك في BizBudget"
+PAGE_NOT_FOUND = "الصفحة غير موجودة."
+SERVER_ERROR = "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى."
 
 # Register
 REGISTER_MISSING_FIELDS = "يرجى تعبئة جميع الحقول."
