@@ -25,6 +25,7 @@
         <ul class="navbar-nav ms-auto">
           {% if session.get("user_id") %}
             <li class="nav-item"><span class="navbar-text me-3">{{ t("NAV_GREETING", name=session.get("user_name")) }}</span></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('transactions.list_transactions') }}">{{ t("NAV_TRANSACTIONS") }}</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ url_for('business.setup') }}">{{ t("NAV_BUSINESS") }}</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}">{{ t("NAV_LOGOUT") }}</a></li>
           {% else %}

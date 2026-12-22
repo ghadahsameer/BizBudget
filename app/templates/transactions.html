@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ t("TXN_PAGE_TITLE") }} | BizBudget{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="mb-0">{{ t("TXN_PAGE_TITLE") }}</h4>
+
+  <!-- Month picker: reloads the page with ?month=YYYY-MM -->
+  <form class="d-flex gap-2 align-items-center" method="get">
+    <label class="form-label mb-0" for="month">{{ t("MONTH") }}</label>
+    <input class="form-control" type="month" id="month" name="month" value="{{ month }}" dir="ltr">
+    <button class="btn btn-outline-primary" type="submit">{{ t("SHOW") }}</button>
+  </form>
+
+  <a class="btn btn-primary" href="{{ url_for('transactions.add_transaction') }}">+ {{ t("TXN_ADD") }}</a>
+</div>
+
+<!-- Month totals -->
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card p-3">
+    <div class="text-muted">{{ t("TOTAL_INCOME") }}</div>
+    <div class="fs-4 text-success"><span dir="ltr">{{ income | jod }}</span> {{ t("CURRENCY") }}</div>
+  </div></div>
+  <div class="col-md-4"><div class="card p-3">
+    <div class="text-muted">{{ t("TOTAL_EXPENSE") }}</div>
+    <div class="fs-4 text-danger"><span dir="ltr">{{ expense | jod }}</span> {{ t("CURRENCY") }}</div>
+  </div></div>
+  <div class="col-md-4"><div class="card p-3">
+    <div class="text-muted">{{ t("NET") }}</div>
+    <div class="fs-4 {{ 'text-success' if net >= 0 else 'text-danger' }}"><span dir="ltr">{{ net | jod }}</span> {{ t("CURRENCY") }}</div>
+  </div></div>
+</div>
+
+{% if rows %}
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>{{ t("FIELD_DATE") }}</th>
+          <th>{{ t("FIELD_TYPE") }}</th>
+          <th>{{ t("FIELD_CATEGORY") }}</th>
+          <th>{{ t("FIELD_DESCRIPTION") }}</th>
+          <th class="text-end">{{ t("FIELD_AMOUNT") }}</th>
+          <th>{{ t("ACTIONS") }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td dir="ltr" class="text-nowrap">{{ r.txn_date }}</td>
+          <td>
+            {% if r.txn_type == "income" %}<span class="badge text-bg-success">{{ t("TYPE_INCOME") }}</span>
+            {% else %}<span class="badge text-bg-danger">{{ t("TYPE_EXPENSE") }}</span>{% endif %}
+          </td>
+          <td>{{ category_name(r) }}</td>
+          <td>{{ r.description or "" }}</td>
+          <td class="text-end text-nowrap"><span dir="ltr">{{ r.amount_fils | jod }}</span></td>
+          <td class="text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('transactions.edit_transaction', transaction_id=r.transaction_id) }}">{{ t("EDIT") }}</a>
+            <!-- Delete is a POST form with a confirmation box -->
+            <form class="d-inline" method="post"
+                  action="{{ url_for('transactions.delete_transaction', transaction_id=r.transaction_id) }}"
+                  onsubmit="return confirm({{ t('DELETE_CONFIRM') | tojson }});">
+              <button class="btn btn-sm btn-outline-danger" type="submit">{{ t("DELETE") }}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card p-4 text-center text-muted">{{ t("TXN_NONE") }}</div>
+{% endif %}
+{% endblock %}
