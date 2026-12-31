@@ -180,6 +180,24 @@ TEXT = {
         "AMOUNT_JOD": "المبلغ (د.أ)",
         "SHARE": "النسبة",
         "TOTAL": "المجموع",
+        # KPIs, yearly report, download
+        "KPI_MARGIN": "هامش صافي الربح",
+        "KPI_EXPENSE_RATIO": "نسبة المصروفات من الدخل",
+        "KPI_ADHERENCE": "الالتزام بالميزانية",
+        "KPI_VARIANCE": "الانحراف عن الميزانية (د.أ)",
+        "NOT_AVAILABLE": "غير متاح",
+        "ALERT_FORECAST_RISK": "تنبيه: المصروفات المتوقعة لشهر {month} أعلى من الميزانية المخططة.",
+        "REPORT_MONTHLY": "التقرير الشهري",
+        "REPORT_YEARLY": "التقرير السنوي",
+        "YEAR": "السنة",
+        "DOWNLOAD_CSV": "تنزيل CSV",
+        "PRINT": "طباعة",
+        "BUDGET_VS_ACTUAL": "الميزانية مقابل الفعلي",
+        "BUDGET_ITEM": "الميزانية",
+        "VARIANCE": "الانحراف (د.أ)",
+        "VARIANCE_PCT": "الانحراف %",
+        "PERFORMANCE": "الأداء المالي",
+        "FORECAST_FOR": "التوقع لشهر {month}",
     },
     "en": {
         # General
@@ -346,6 +364,24 @@ TEXT = {
         "AMOUNT_JOD": "Amount (JOD)",
         "SHARE": "Share",
         "TOTAL": "Total",
+        # KPIs, yearly report, download
+        "KPI_MARGIN": "Net profit margin",
+        "KPI_EXPENSE_RATIO": "Expense ratio",
+        "KPI_ADHERENCE": "Budget adherence rate",
+        "KPI_VARIANCE": "Budget variance (JOD)",
+        "NOT_AVAILABLE": "Not available",
+        "ALERT_FORECAST_RISK": "Alert: forecast expenses for {month} are above the planned budget.",
+        "REPORT_MONTHLY": "Monthly report",
+        "REPORT_YEARLY": "Yearly report",
+        "YEAR": "Year",
+        "DOWNLOAD_CSV": "Download CSV",
+        "PRINT": "Print",
+        "BUDGET_VS_ACTUAL": "Budget vs actual",
+        "BUDGET_ITEM": "Budget",
+        "VARIANCE": "Variance (JOD)",
+        "VARIANCE_PCT": "Variance %",
+        "PERFORMANCE": "Financial performance",
+        "FORECAST_FOR": "Forecast for {month}",
     },
 }
 
@@ -454,8 +490,10 @@ def alert_text(budget, level, language=None):
     Notifications page (Mira): join notifications -> budgets -> categories,
     then show alert_text(row, row["notif_type"]) so it follows the language.
     """
-    name = budget_name(budget, language)
     month = budget["budget_month"]
+    if level == "forecast_risk":
+        return t("ALERT_FORECAST_RISK", language, month=month)
+    name = budget_name(budget, language)
     if level == "exceeded":
         return t("ALERT_EXCEEDED", language, name=name, month=month)
     pct = budget["warning_pct"] if level == "warning" else budget["critical_pct"]

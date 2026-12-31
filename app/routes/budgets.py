@@ -1,5 +1,6 @@
 """Budgets (overall or per category, per month) and budget alerts (Phase 3)."""
 import sqlite3
+from datetime import date
 
 from flask import (Blueprint, abort, flash, redirect, render_template, request,
                    session, url_for)
@@ -42,6 +43,82 @@ def budgets_with_spending(connection, business_id, month):
     ).fetchall()
 
 
+def budget_vs_actual(connection, business_id, months):
+    """One row per budget target (overall first, then categories), added up
+    over `months`. Only months that have a budget are counted."""
+    totals = {}
+    for month in months:
+        for row in budgets_with_spending(connection, business_id, month):
+            item = totals.setdefault(row["category_id"],
+                                     {"row": row, "planned": 0, "spent": 0})
+            item["planned"] += row["planned_amount_fils"]
+            item["spent"] += row["spent_fils"]
+    for item in totals.values():
+        item["variance"], item["variance_pct"] = analytics.variance(item["spent"], item["planned"])
+    # None (overall) sorts first, then by category id.
+    return [totals[key] for key in sorted(totals, key=lambda k: -1 if k is None else k)]
+
+
+def budget_total(rows):
+    """Total planned vs actual: the overall budget if there is one, otherwise
+    the category budgets added together. None if there are no budgets."""
+    if not rows:
+        return None
+    if rows[0]["row"]["category_id"] is None:
+        chosen = rows[:1]
+    else:
+        chosen = rows
+    planned = sum(r["planned"] for r in chosen)
+    spent = sum(r["spent"] for r in chosen)
+    difference, percent = analytics.variance(spent, planned)
+    return {"planned": planned, "spent": spent, "variance": difference, "variance_pct": percent}
+
+
+def check_forecast_risk(connection, business_id):
+    """Alert when this month's forecast expenses are above its overall budget.
+
+    One alert per budget. An unread alert that is no longer true is removed.
+    Returns the new alert texts.
+    """
+    # Imported here because dashboard.py also imports from this file.
+    from app.routes.dashboard import make_forecast
+
+    month = date.today().strftime("%Y-%m")
+    budget = connection.execute(
+        "SELECT * FROM budgets WHERE business_id = ? AND budget_month = ? "
+        "AND category_id IS NULL",
+        (business_id, month),
+    ).fetchone()
+    if budget is None:
+        return []
+
+    forecast = make_forecast(connection, business_id, "expense", month)
+    at_risk = (forecast is not None
+               and round(forecast["predicted"]) > budget["planned_amount_fils"])
+    saved = connection.execute(
+        "SELECT 1 FROM notifications WHERE budget_id = ? AND notif_type = 'forecast_risk'",
+        (budget["budget_id"],),
+    ).fetchone()
+
+    new_alerts = []
+    if at_risk and saved is None:
+        connection.execute(
+            "INSERT INTO notifications (business_id, budget_id, notif_type, message) "
+            "VALUES (?, ?, 'forecast_risk', ?)",
+            (business_id, budget["budget_id"],
+             labels.alert_text(budget, "forecast_risk", "en")),
+        )
+        new_alerts.append(labels.alert_text(budget, "forecast_risk"))
+    elif not at_risk:
+        connection.execute(
+            "DELETE FROM notifications WHERE budget_id = ? "
+            "AND notif_type = 'forecast_risk' AND is_read = 0",
+            (budget["budget_id"],),
+        )
+    connection.commit()
+    return new_alerts
+
+
 def check_alerts(connection, business_id, month):
     """Save a notification for every budget of `month` that reached a NEW level.
 
@@ -69,7 +146,7 @@ def check_alerts(connection, business_id, month):
         )
         new_alerts.append(labels.alert_text(row, level))
     connection.commit()
-    return new_alerts
+    return new_alerts + check_forecast_risk(connection, business_id)
 
 
 def get_budget(connection, business_id, budget_id):

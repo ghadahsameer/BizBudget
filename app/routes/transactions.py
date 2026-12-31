@@ -199,6 +199,7 @@ def delete_transaction(transaction_id):
             (transaction_id, business_id),
         )
         connection.commit()
+        flash_new_alerts(connection, business_id, txn["txn_date"][:7])
     finally:
         connection.close()
 

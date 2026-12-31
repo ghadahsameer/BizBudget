@@ -4,7 +4,7 @@ from flask import Blueprint, redirect, render_template, request, session, url_fo
 from app import analytics, labels
 from app.db import get_db_connection
 from app.routes.auth import login_required
-from app.routes.budgets import budgets_with_spending
+from app.routes.budgets import budget_total, budget_vs_actual, budgets_with_spending
 from app.routes.business import get_business
 from app.routes.transactions import valid_month
 
@@ -93,6 +93,17 @@ def dashboard():
                                            r["warning_pct"], r["critical_pct"]),
         } for r in budgets_with_spending(connection, business_id, month)]
 
+        # KPIs (proposal section 9.1); None means "not available"
+        compared = budget_vs_actual(connection, business_id, [month])
+        kpis = {
+            "margin": analytics.net_profit_margin(income, expense),
+            "expense_ratio": analytics.expense_ratio(income, expense),
+            "adherence": analytics.adherence_rate(
+                [(c["spent"], c["planned"]) for c in compared
+                 if c["row"]["category_id"] is not None]),
+            "total": budget_total(compared),
+        }
+
         # 3. Latest 5 unread alerts (text in the user's language)
         alerts = [labels.alert_text(r, r["notif_type"]) for r in connection.execute(
             "SELECT n.notif_type, b.*, c.category_name, c.category_key "
@@ -133,4 +144,4 @@ def dashboard():
     return render_template("dashboard.html", business=business, month=month,
                            income=income, expense=expense, profit=income - expense,
                            budgets=budgets, alerts=alerts, trend=trend,
-                           categories=categories, forecasts=forecasts)
+                           categories=categories, forecasts=forecasts, kpis=kpis)
