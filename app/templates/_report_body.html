@@ -1,0 +1,78 @@
+<!-- Shared by the monthly and yearly reports -->
+<h5 class="mb-2">{{ t("PERFORMANCE") }}</h5>
+<div class="card mb-4"><table class="table mb-0">
+  {% for key, value in [("TOTAL_INCOME", data.income_total), ("TOTAL_EXPENSE", data.expense_total), ("NET", data.net)] %}
+  <tr><td>{{ t(key) }}</td><td class="text-end" dir="ltr">{{ value | jod }}</td></tr>
+  {% endfor %}
+  {% for key, value in [("KPI_MARGIN", data.margin), ("KPI_EXPENSE_RATIO", data.expense_ratio), ("KPI_ADHERENCE", data.adherence)] %}
+  <tr><td>{{ t(key) }}</td><td class="text-end">{% if value is none %}{{ t("NOT_AVAILABLE") }}{% else %}<span dir="ltr">{{ "%.1f" | format(value) }}%</span>{% endif %}</td></tr>
+  {% endfor %}
+</table></div>
+
+<h5 class="mb-2">{{ t("REPORT_BY_CATEGORY") }} <small class="text-muted" dir="ltr">{{ period }}</small></h5>
+<div class="row g-3 mb-4">
+  {% for title_key, rows, total, colour in [("TYPE_EXPENSE", data.expenses, data.expense_total, "danger"),
+                                           ("TYPE_INCOME", data.incomes, data.income_total, "success")] %}
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><span class="badge text-bg-{{ colour }}">{{ t(title_key) }}</span></div>
+      {% if rows %}
+      <table class="table mb-0 align-middle">
+        <thead>
+          <tr><th>{{ t("FIELD_CATEGORY") }}</th><th class="text-end">{{ t("AMOUNT_JOD") }}</th><th class="text-end">{{ t("SHARE") }}</th></tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td>{{ r.name }}</td>
+            <td class="text-end" dir="ltr">{{ r.total | jod }}</td>
+            <td class="text-end" dir="ltr">{{ r.share | round | int }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="fw-bold"><td>{{ t("TOTAL") }}</td><td class="text-end" dir="ltr">{{ total | jod }}</td><td class="text-end" dir="ltr">100%</td></tr>
+        </tfoot>
+      </table>
+      {% else %}
+      <p class="text-muted p-3 mb-0">{{ t("NO_DATA") }}</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<h5 class="mb-2">{{ t("BUDGET_VS_ACTUAL") }}</h5>
+<div class="card mb-4"><div class="table-responsive">
+  {% if data.budgets %}
+  <table class="table mb-0 align-middle">
+    <thead><tr><th>{{ t("BUDGET_ITEM") }}</th><th class="text-end">{{ t("PLANNED") }}</th><th class="text-end">{{ t("SPENT") }}</th><th class="text-end">{{ t("VARIANCE") }}</th><th class="text-end">{{ t("VARIANCE_PCT") }}</th></tr></thead>
+    <tbody>
+      {% for b in data.budgets %}
+      <tr><td>{{ budget_name(b.row) }}</td><td class="text-end" dir="ltr">{{ b.planned | jod }}</td><td class="text-end" dir="ltr">{{ b.spent | jod }}</td><td class="text-end {{ 'text-danger' if b.variance > 0 }}" dir="ltr">{{ b.variance | jod }}</td><td class="text-end" dir="ltr">{{ "%.1f%%" | format(b.variance_pct) if b.variance_pct is not none }}</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      {% set b = data.budget_total %}
+      <tr class="fw-bold"><td>{{ t("TOTAL") }}</td><td class="text-end" dir="ltr">{{ b.planned | jod }}</td><td class="text-end" dir="ltr">{{ b.spent | jod }}</td><td class="text-end {{ 'text-danger' if b.variance > 0 }}" dir="ltr">{{ b.variance | jod }}</td><td class="text-end" dir="ltr">{{ "%.1f%%" | format(b.variance_pct) if b.variance_pct is not none }}</td></tr>
+    </tfoot>
+  </table>
+  {% else %}
+  <p class="text-muted p-3 mb-0">{{ t("BUDGET_NONE") if period | length == 7 else t("NOT_AVAILABLE") }}</p>
+  {% endif %}
+</div></div>
+
+<h5 class="mb-2">{{ t("FORECAST_FOR", month=data.forecast_month) }}</h5>
+<div class="card mb-4"><table class="table mb-0">
+  {% for kind, key in [("income", "FORECAST_INCOME"), ("expense", "FORECAST_EXPENSE")] %}
+  {% set f = data.forecast[kind] %}
+  <tr><td>{{ t(key) }}</td><td class="text-end">
+    {% if f %}<span dir="ltr">{{ f.predicted | round | int | jod }}</span>
+      <div class="small text-muted">{{ t("METHOD_" ~ f.method | upper) }}{% if f.lower is not none and (f.upper | round | int) > (f.lower | round | int) %} · {{ t("FORECAST_RANGE", low=(f.lower | round | int | jod), high=(f.upper | round | int | jod)) }}{% endif %}</div>
+    {% else %}{{ t("FORECAST_NOT_ENOUGH") }}{% endif %}
+  </td></tr>
+  {% endfor %}
+  {% if data.forecast.income and data.forecast.expense %}
+  <tr class="fw-bold"><td>{{ t("NET") }}</td><td class="text-end" dir="ltr">{{ ((data.forecast.income.predicted | round | int) - (data.forecast.expense.predicted | round | int)) | jod }}</td></tr>
+  {% endif %}
+</table></div>

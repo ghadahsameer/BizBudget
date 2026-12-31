@@ -26,6 +26,25 @@
   </div></div>
 </div>
 
+<!-- KPIs -->
+<div class="row g-3 mb-3">
+  {% for key, value in [("KPI_MARGIN", kpis.margin), ("KPI_EXPENSE_RATIO", kpis.expense_ratio), ("KPI_ADHERENCE", kpis.adherence)] %}
+  <div class="col-md-3 col-6"><div class="card p-3 h-100">
+    <div class="text-muted small">{{ t(key) }}</div>
+    {% if value is none %}<div class="text-muted">{{ t("NOT_AVAILABLE") }}</div>
+    {% else %}<div class="fs-5" dir="ltr">{{ "%.1f" | format(value) }}%</div>{% endif %}
+  </div></div>
+  {% endfor %}
+  <div class="col-md-3 col-6"><div class="card p-3 h-100">
+    <div class="text-muted small">{{ t("KPI_VARIANCE") }}</div>
+    {% if kpis.total is none %}<div class="text-muted">{{ t("NOT_AVAILABLE") }}</div>
+    {% else %}
+    <div class="fs-5 {{ 'text-danger' if kpis.total.variance > 0 else 'text-success' }}" dir="ltr">{{ kpis.total.variance | jod }}</div>
+    {% if kpis.total.variance_pct is not none %}<div class="small" dir="ltr">{{ "%.1f" | format(kpis.total.variance_pct) }}%</div>{% endif %}
+    {% endif %}
+  </div></div>
+</div>
+
 <!-- 2. Forecast -->
 <div class="card p-3 mb-3">
   <h6>{{ t("FORECAST_TITLE") }}</h6>

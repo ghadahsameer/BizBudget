@@ -35,6 +35,40 @@ def alert_level(spent_fils, planned_fils, warning_pct=75, critical_pct=90):
 
 
 # ---------------------------------------------------------------------------
+# KPIs (proposal section 9.1)
+# ---------------------------------------------------------------------------
+
+def ratio_percent(part, whole):
+    """part / whole * 100, or None ("not available") when whole is 0."""
+    if not whole:
+        return None
+    return part * 100 / whole
+
+
+def net_profit_margin(income_fils, expense_fils):
+    """Net result / total income * 100."""
+    return ratio_percent(income_fils - expense_fils, income_fils)
+
+
+def expense_ratio(income_fils, expense_fils):
+    """Total expenses / total income * 100."""
+    return ratio_percent(expense_fils, income_fils)
+
+
+def variance(actual_fils, planned_fils):
+    """(actual - planned in fils, the same as % of planned). Positive = over budget."""
+    difference = actual_fils - planned_fils
+    return difference, ratio_percent(difference, planned_fils)
+
+
+def adherence_rate(pairs):
+    """Categories within budget / categories with a budget * 100.
+    `pairs` = [(spent_fils, planned_fils), ...], one per budgeted category."""
+    within = sum(1 for spent, planned in pairs if spent <= planned)
+    return ratio_percent(within, len(pairs))
+
+
+# ---------------------------------------------------------------------------
 # Forecast (Phase 4)
 #
 # `values` = monthly totals in fils, oldest first, one per month with no gaps

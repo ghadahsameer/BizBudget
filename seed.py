@@ -1,107 +1,114 @@
+"""Fill the database with demo data: python seed.py
+
+WARNING: deletes everything in bizbudget.db first.
+The months are counted back from today, so the demo never goes out of date:
+12 full months of history, plus the current month.
+"""
+from datetime import date
 
 from werkzeug.security import generate_password_hash
 
 from app.db import get_db_connection, init_db
+from app.routes.budgets import check_alerts
+from app.routes.dashboard import add_months
+
+HISTORY_MONTHS = 12
+
+# (category, type, day of month, description)
+ENTRIES = [
+    ("sales", "income", 1, "Monthly sales"),
+    ("services", "income", 2, "Service income"),
+    ("rent", "expense", 1, "Shop rent"),
+    ("salaries", "expense", 1, "Staff salaries"),
+    ("utilities", "expense", 20, "Utility bills"),
+    ("supplies", "expense", 25, "Business supplies"),
+]
+
+# Small changes from month to month (JOD), so the forecast has a real range.
+EXTRA_SALES = [0, 150, 90, 260, 210, 380, 300, 470, 420, 560, 540, 690]
+UTILITIES = [210, 230, 260, 240, 220, 250, 290, 300, 260, 230, 240, 270]
+SUPPLIES = [330, 360, 340, 390, 370, 420, 380, 450, 410, 470, 430, 500]
+
+# Budgets in JOD for each past month; None = the overall budget.
+PAST_BUDGETS = {None: 3800, "rent": 800, "salaries": 2100, "supplies": 420}
+# This month the overall budget is below the forecast (about 3,540), so the
+# demo shows a forecast-risk alert and a usage warning.
+CURRENT_BUDGETS = {None: 3400, "rent": 900, "salaries": 2100, "supplies": 420}
 
 
-def seed_database():
+def fils(jod):
+    return jod * 1000
+
+
+def amounts(index):
+    """JOD amounts for month number `index` (0 = oldest)."""
+    i = index % HISTORY_MONTHS
+    return {
+        "sales": 4600 + EXTRA_SALES[i],
+        "services": 1400 + (i % 3) * 80,
+        "rent": 800,
+        "salaries": 2000,
+        "utilities": UTILITIES[i],
+        "supplies": SUPPLIES[i],
+    }
+
+
+def seed_database(today=None):
+    today = today or date.today()
+    this_month = today.strftime("%Y-%m")
     init_db()
     connection = get_db_connection()
 
     try:
-        cursor = connection.cursor()
-
         # Clear old sample data
-        cursor.execute("DELETE FROM notifications")
-        cursor.execute("DELETE FROM forecasts")
-        cursor.execute("DELETE FROM budgets")
-        cursor.execute("DELETE FROM transactions")
-        cursor.execute("DELETE FROM categories")
-        cursor.execute("DELETE FROM businesses")
-        cursor.execute("DELETE FROM users")
+        for table in ("notifications", "forecasts", "budgets", "transactions",
+                      "categories", "businesses", "users"):
+            connection.execute(f"DELETE FROM {table}")  # fixed names, not user input
 
-        # Create test user
-        cursor.execute("""
-            INSERT INTO users (full_name, email, password_hash)
-            VALUES (?, ?, ?)
-        """, (
-            "Demo User",
-            "demo@bizbudget.com",
-            generate_password_hash("demo1234")
-        ))
-
-        user_id = cursor.lastrowid
-
-        # Create business
-        cursor.execute("""
-            INSERT INTO businesses (user_id, business_name, business_type)
-            VALUES (?, ?, ?)
-        """, (user_id, "Demo Business", "retail"))
-
-        business_id = cursor.lastrowid
-
-        # Create categories
-        categories = [
-            ("Sales", "income"),
-            ("Services", "income"),
-            ("Rent", "expense"),
-            ("Salaries", "expense"),
-            ("Utilities", "expense"),
-            ("Supplies", "expense")
-        ]
+        user_id = connection.execute(
+            "INSERT INTO users (full_name, email, password_hash) VALUES (?, ?, ?)",
+            ("Demo User", "demo@bizbudget.com", generate_password_hash("demo1234")),
+        ).lastrowid
+        business_id = connection.execute(
+            "INSERT INTO businesses (user_id, business_name, business_type) VALUES (?, ?, ?)",
+            (user_id, "Demo Business", "retail"),
+        ).lastrowid
 
         category_ids = {}
+        for key, kind, _, _ in ENTRIES:
+            category_ids[key] = connection.execute(
+                "INSERT INTO categories (business_id, category_name, category_key, "
+                "category_type) VALUES (?, ?, ?, ?)",
+                (business_id, key.title(), key, kind),
+            ).lastrowid
 
-        for category_name, category_type in categories:
-            cursor.execute("""
-                INSERT INTO categories
-                (business_id, category_name, category_key, category_type)
-                VALUES (?, ?, ?, ?)
-            """, (business_id, category_name, category_name.lower(), category_type))
+        for index in range(HISTORY_MONTHS + 1):
+            month = add_months(this_month, index - HISTORY_MONTHS)
+            current = month == this_month
+            values = amounts(index)
 
-            category_ids[category_name] = cursor.lastrowid
+            for key, kind, day, description in ENTRIES:
+                # This month: only what has already happened.
+                if current and day > today.day:
+                    continue
+                connection.execute(
+                    "INSERT INTO transactions (business_id, category_id, txn_type, "
+                    "amount_fils, txn_date, description) VALUES (?, ?, ?, ?, ?, ?)",
+                    (business_id, category_ids[key], kind, fils(values[key]),
+                     f"{month}-{day:02d}", description),
+                )
 
-        # Create transactions for 12 months
-        months = [
-            "2025-12", "2026-01", "2026-02", "2026-03",
-            "2026-04", "2026-05", "2026-06", "2026-07",
-            "2026-08", "2026-09", "2026-10", "2026-11"
-        ]
-
-        for month in months:
-            transactions = [
-                ("Sales", "income", 5_000_000, 5, "Monthly sales"),
-                ("Services", "income", 1_500_000, 10, "Service income"),
-                ("Rent", "expense", 800_000, 12, "Shop rent"),
-                ("Salaries", "expense", 2_000_000, 15, "Staff salaries"),
-                ("Utilities", "expense", 250_000, 20, "Utility bills"),
-                ("Supplies", "expense", 400_000, 25, "Business supplies")
-            ]
-
-            for category, txn_type, amount, day, description in transactions:
-                cursor.execute("""
-                    INSERT INTO transactions
-                    (business_id, category_id, txn_type,
-                     amount_fils, txn_date, description)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                """, (
-                    business_id,
-                    category_ids[category],
-                    txn_type,
-                    amount,
-                    f"{month}-{day:02d}",
-                    description
-                ))
-
-            # Create one overall budget for each month
-            cursor.execute("""
-                INSERT INTO budgets
-                (business_id, category_id, budget_month, planned_amount_fils)
-                VALUES (?, NULL, ?, ?)
-            """, (business_id, month, 4_000_000))
+            for key, planned in (CURRENT_BUDGETS if current else PAST_BUDGETS).items():
+                connection.execute(
+                    "INSERT INTO budgets (business_id, category_id, budget_month, "
+                    "planned_amount_fils) VALUES (?, ?, ?, ?)",
+                    (business_id, category_ids.get(key), month, fils(planned)),
+                )
 
         connection.commit()
-        print("Sample data added successfully!")
+        # Create this month's alerts, the same way the app does.
+        check_alerts(connection, business_id, this_month)
+        print("Sample data added. Log in with demo@bizbudget.com / demo1234")
 
     finally:
         connection.close()
