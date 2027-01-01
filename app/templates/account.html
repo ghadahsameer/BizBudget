@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ t("NAV_ACCOUNT") }} | BizBudget{% endblock %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width: 420px;">
+  <h4 class="mb-3">{{ t("NAV_ACCOUNT") }}</h4>
+  <form method="post">
+    <label class="form-label" for="name">{{ t("FIELD_FULL_NAME") }}</label>
+    <input class="form-control mb-2" id="name" name="name"
+           value="{{ request.form.get('name', user['full_name']) }}" required>
+
+    <label class="form-label" for="email">{{ t("FIELD_EMAIL") }}</label>
+    <input class="form-control mb-2" type="email" id="email" name="email" dir="ltr"
+           value="{{ request.form.get('email', user['email']) }}" required>
+
+    <label class="form-label" for="new_password">{{ t("FIELD_NEW_PASSWORD") }}</label>
+    <input class="form-control mb-1" type="password" id="new_password" name="new_password" dir="ltr"
+           autocomplete="new-password" aria-describedby="passwordHelp">
+    <div id="passwordHelp" class="form-text mb-2">{{ t("PASSWORD_HINT") }}</div>
+
+    <label class="form-label" for="current_password">{{ t("FIELD_CURRENT_PASSWORD") }}</label>
+    <input class="form-control mb-3" type="password" id="current_password" name="current_password" dir="ltr"
+           autocomplete="current-password" required>
+
+    <button class="btn btn-primary w-100" type="submit">{{ t("SAVE") }}</button>
+  </form>
+</div>
+{% endblock %}

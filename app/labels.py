@@ -55,6 +55,11 @@ TEXT = {
         "EMAIL_INVALID": "صيغة البريد الإلكتروني غير صحيحة. مثال: name@example.com",
         "PASSWORD_WEAK": ("كلمة المرور يجب أن تكون 8 أحرف على الأقل، وتحتوي على حرف كبير "
                           "وحرف صغير ورقم ورمز خاص مثل ! أو @."),
+        "NAV_ACCOUNT": "حسابي",
+        "FIELD_NEW_PASSWORD": "كلمة مرور جديدة (اتركها فارغة للإبقاء على الحالية)",
+        "FIELD_CURRENT_PASSWORD": "كلمة المرور الحالية",
+        "CURRENT_PASSWORD_WRONG": "كلمة المرور الحالية غير صحيحة.",
+        "ACCOUNT_SAVED": "تم حفظ بيانات الحساب.",
         "EMAIL_TAKEN": "هذا البريد الإلكتروني مسجّل مسبقاً.",
         "REGISTER_SUCCESS": "تم إنشاء الحساب. يرجى تسجيل الدخول.",
         # Login / logout messages
@@ -239,6 +244,11 @@ TEXT = {
         "EMAIL_INVALID": "The email format is not valid. Example: name@example.com",
         "PASSWORD_WEAK": ("The password must be at least 8 characters, with an uppercase letter, "
                           "a lowercase letter, a number and a special character like ! or @."),
+        "NAV_ACCOUNT": "My account",
+        "FIELD_NEW_PASSWORD": "New password (leave empty to keep the current one)",
+        "FIELD_CURRENT_PASSWORD": "Current password",
+        "CURRENT_PASSWORD_WRONG": "The current password is wrong.",
+        "ACCOUNT_SAVED": "Account details saved.",
         "EMAIL_TAKEN": "This email is already registered.",
         "REGISTER_SUCCESS": "Account created. Please log in.",
         # Login / logout messages

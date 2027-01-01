@@ -141,3 +141,31 @@ def forecast(values):
         lower = upper = None
     return {"method": best, "predicted": max(predicted, 0.0), "lower": lower,
             "upper": upper, "mae": mae}
+
+
+# ---------------------------------------------------------------------------
+# Forecast evaluation (proposal section 9.2)
+# ---------------------------------------------------------------------------
+
+def naive(values):
+    """Baseline: next month equals last month."""
+    return float(values[-1]) if values else None
+
+
+def mae_mape(method, values, start=MA_MONTHS):
+    """(MAE in fils, MAPE in %) of one-step forecasts from month `start` on.
+    MAPE skips months whose real total is 0. None when there is nothing to test."""
+    errors = backtest_errors(method, values, start)
+    if not errors:
+        return None, None
+    mae = float(np.mean(np.abs(errors)))
+    percents = [abs(error) * 100 / actual
+                for error, actual in zip(errors, values[start:]) if actual]
+    return mae, float(np.mean(percents)) if percents else None
+
+
+def evaluate_forecast(values):
+    """{method name: (MAE, MAPE)}, all methods tested on the same months."""
+    methods = {"naive": naive, "moving_average": moving_average,
+               "linear_trend": linear_trend}
+    return {name: mae_mape(method, values) for name, method in methods.items()}

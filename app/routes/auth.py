@@ -126,3 +126,58 @@ def logout():
         session["language"] = language  # stay in the same language after logout
     flash(labels.t("LOGOUT_SUCCESS"), "info")
     return redirect(url_for("auth.login"))
+
+
+@bp.route("/account", methods=["GET", "POST"])
+@login_required
+def account():
+    """Show and update the logged-in user's name, email and password."""
+    connection = get_db_connection()
+    try:
+        user = connection.execute(
+            "SELECT full_name, email, password_hash FROM users WHERE user_id = ?",
+            (session["user_id"],),
+        ).fetchone()
+        if request.method == "GET":
+            return render_template("account.html", user=user)
+
+        full_name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        current = request.form.get("current_password", "")
+        new = request.form.get("new_password", "")  # empty = keep the old one
+
+        error = account_error(user, full_name, email, current, new)
+        if error:
+            flash(labels.t(error), "danger")
+            return render_template("account.html", user=user)
+
+        password_hash = generate_password_hash(new) if new else user["password_hash"]
+        try:
+            connection.execute(
+                "UPDATE users SET full_name = ?, email = ?, password_hash = ? "
+                "WHERE user_id = ?",
+                (full_name, email, password_hash, session["user_id"]),
+            )
+            connection.commit()
+        except sqlite3.IntegrityError:  # another user already has this email
+            flash(labels.t("EMAIL_TAKEN"), "danger")
+            return render_template("account.html", user=user)
+    finally:
+        connection.close()
+
+    session["user_name"] = full_name
+    flash(labels.t("ACCOUNT_SAVED"), "success")
+    return redirect(url_for("auth.account"))
+
+
+def account_error(user, full_name, email, current, new):
+    """The label key of the first problem in the account form, or None."""
+    if not full_name or not email or not current:
+        return "REGISTER_MISSING_FIELDS"
+    if not check_password_hash(user["password_hash"], current):
+        return "CURRENT_PASSWORD_WRONG"
+    if not is_valid_email(email):
+        return "EMAIL_INVALID"
+    if new and not is_strong_password(new):
+        return "PASSWORD_WEAK"
+    return None
